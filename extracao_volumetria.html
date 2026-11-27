@@ -414,13 +414,9 @@
 
         #panel-volumetria .input-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 16px;
             margin-bottom: 32px;
-        }
-
-        @media (max-width: 600px) {
-            #panel-volumetria .input-grid { grid-template-columns: 1fr; }
         }
 
         #panel-volumetria .field {
@@ -823,6 +819,56 @@
         #panel-volumetria footer a { color: #d4a843; text-decoration: none; }
         #panel-volumetria footer a:hover { text-decoration: underline; }
 
+        #panel-volumetria .field-name {
+            color: #72b9ff;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        #panel-volumetria .field-reference {
+            color: #a6afc6;
+            letter-spacing: 0;
+        }
+
+        @media (max-width: 600px) {
+            body:has(#panel-volumetria.active) .tab-btn {
+                min-height: 44px;
+                padding: 6px 4px;
+                gap: 3px;
+                font-size: 0.78rem;
+                letter-spacing: 0;
+            }
+
+            #panel-volumetria header { padding: 10px 12px; }
+            #panel-volumetria header h1 { font-size: clamp(1.15rem, 4.8vw, 1.6rem); }
+            #panel-volumetria header p {
+                margin-top: 4px;
+                font-size: 0.62rem;
+                letter-spacing: 0.02em;
+            }
+
+            #panel-volumetria .container { padding: 12px 10px 0; }
+            #panel-volumetria .input-label { margin-bottom: 6px; }
+            #panel-volumetria .input-grid { gap: 6px; margin-bottom: 8px; }
+            #panel-volumetria .field { min-width: 0; padding: 6px 7px; }
+            #panel-volumetria .field label {
+                margin-bottom: 2px;
+                line-height: 1.2;
+                font-size: 0.65rem;
+                letter-spacing: 0;
+            }
+            #panel-volumetria .field-name {
+                display: block;
+                font-size: 0.78rem;
+            }
+            #panel-volumetria .field .unit { font-size: 0.64rem; }
+            #panel-volumetria .field input {
+                min-height: 32px;
+                font-size: 1rem;
+            }
+            #panel-volumetria .calc-btn { min-height: 44px; padding: 8px; }
+        }
+
     </style>
 </head>
 <body>
@@ -894,28 +940,28 @@
 
         <div class="container">
 
-            <div class="section-label">Parâmetros de entrada</div>
+            <div class="section-label input-label">Parâmetros de entrada</div>
 
             <div class="input-grid">
                 <div class="field blue-accent">
-                    <label>Volume Média/Average Silqual <span class="unit">ml</span></label>
+                    <label for="volSilqual"><strong class="field-name">Volume Médio</strong> <span class="field-reference">/ Average Silqual</span> <span class="unit">ml</span></label>
                     <input type="text" id="volSilqual" placeholder="0,00" inputmode="decimal">
                 </div>
                 <div class="field yellow-accent">
-                    <label>Peso Média/Average Silqual <span class="unit">g</span></label>
+                    <label for="pesoSilqual"><strong class="field-name">Peso Médio</strong> <span class="field-reference">/ Average Silqual</span> <span class="unit">g</span></label>
                     <input type="text" id="pesoSilqual" placeholder="0,00" inputmode="decimal">
                 </div>
                 <div class="field blue-accent">
-                    <label>Volume Ideal/Objetivo <span class="unit">ml</span></label>
+                    <label for="volIdeal"><strong class="field-name">Volume Ideal</strong> <span class="field-reference">/ Objetivo</span> <span class="unit">ml</span></label>
                     <input type="text" id="volIdeal" placeholder="0,00" inputmode="decimal">
                 </div>
                 
                 <div class="field red-accent">
-                    <label>Volume Máximo <span class="unit">ml</span></label>
+                    <label for="volMax"><strong class="field-name">Volume Máximo</strong> <span class="field-reference">/ Maximum</span> <span class="unit">ml</span></label>
                     <input type="text" id="volMax" placeholder="0,00" inputmode="decimal">
                 </div>
                 <div class="field red-accent">
-                    <label>Volume Mínimo <span class="unit">ml</span></label>
+                    <label for="volMin"><strong class="field-name">Volume Mínimo</strong> <span class="field-reference">/ Minimum</span> <span class="unit">ml</span></label>
                     <input type="text" id="volMin" placeholder="0,00" inputmode="decimal">
                 </div>
             </div>
