@@ -42,11 +42,8 @@
         .btn-delete { background-color: #dc3545; padding: 5px 10px; font-size: 14px; width: auto; }
         .btn-edit { background-color: #ffc107; color: #333; padding: 5px 10px; font-size: 14px; width: auto; margin-right: 5px; } 
         .btn-edit:hover { background-color: #e0a800; }
-        .btn-toggle-view { background-color: #6f42c1; margin-bottom: 15px; }
         .btn-edit-mode { background-color: #fd7e14; }
         .btn-edit-mode.active { background-color: #e83e8c; }
-        .btn-chart { background-color: #17a2b8; margin-top: 10px; }
-        .btn-chart:hover { background-color: #138496; }
         
         table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
         th, td { border: 1px solid #dee2e6; padding: 8px; text-align: center; }
@@ -54,9 +51,6 @@
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; align-items: flex-end; }
         
         #calendar-view-container { display: block; }
-        #edit-view-container { display: none; }
-        #main-container.view-mode-edit #edit-view-container { display: block; }
-        #main-container.view-mode-edit #calendar-view-container { display: none; }
         .calendar-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; flex-wrap: wrap; }
         .calendar-nav-btn { width: 90px; font-size: 16px; margin: 5px; }
         
@@ -347,51 +341,65 @@
         }
 
     </style>
+    <link rel="stylesheet" href="escala-visual.css">
 </head>
 <body>
 
-<div class="container" id="main-container">
-    <h1>Controle de Escala Profissional v5.20</h1>
-    <div class="system-info">
-        <p>Contato para suporte: <a href="mailto:edsony1@gmail.com">edsony1@gmail.com</a></p>
-        <p>Criação: Julho/2025</p>
+<header class="scale-hero">
+    <div class="scale-heading">
+        <span class="scale-icon" aria-hidden="true">▦</span>
+        <div><h1>Escala de <span>Folgas</span></h1><p>Gestão de equipes e turnos</p></div>
     </div>
-    <button id="toggle-view-btn" class="btn-toggle-view" aria-label="Alternar entre visualização de escala e gerenciamento">Gerenciar Turmas e Funcionários</button>
+    <svg class="scale-wave" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#168fea" d="M0 26C150 78 220 9 410 20S650 0 790 24 912 60 1000 21V70H0Z"/>
+        <path fill="#dcedff" d="M0 64C137 57 235 10 385 21S615 13 728 30 885 80 1000 37V70H0Z"/>
+    </svg>
+</header>
+<main class="container" id="main-container">
+    <nav class="scale-tabs" role="tablist" aria-label="Telas da Escala de Folgas">
+        <button type="button" role="tab" id="tab-calendar" aria-controls="calendar-view-container" aria-selected="true">Calendário</button>
+        <button type="button" role="tab" id="tab-teams" aria-controls="panel-teams" aria-selected="false" tabindex="-1">Turmas</button>
+        <button type="button" role="tab" id="tab-employees" aria-controls="panel-employees" aria-selected="false" tabindex="-1">Funcionários</button>
+        <button type="button" role="tab" id="tab-capacity" aria-controls="panel-capacity" aria-selected="false" tabindex="-1">Capacidade</button>
+        <button type="button" role="tab" id="tab-backup" aria-controls="panel-backup" aria-selected="false" tabindex="-1">Backup</button>
+    </nav>
 
-    <div id="edit-view-container">
-        <div class="section">
-            <h2>Configurações e Dados</h2>
+    <section class="scale-panel section" id="panel-backup" role="tabpanel" aria-labelledby="tab-backup" hidden>
+            <h2>Backup dos dados</h2>
             <div class="backup-section">
                 <button id="save-backup-btn" aria-label="Salvar backup dos dados">Salvar Backup (JSON)</button>
-                <button id="load-backup-btn" aria-label="Carregar backup dos dados">Carregar Backup (JSON)</button>
+                <button id="load-backup-btn" aria-label="Carregar backup dos dados">Restaurar Backup (JSON)</button>
                 <input type="file" id="backup-file-input" accept=".json" style="display: none;">
             </div>
             <div style="text-align: center; margin-top: 10px; font-size: 0.8em; color: #666;">
                 Use o backup para salvar e restaurar seus dados de funcionários e escalas.
             </div>
-        </div>
+    </section>
 
-        <div class="section">
-            <h2>1. Gerenciar Turmas</h2>
+    <section class="scale-panel section" id="panel-teams" role="tabpanel" aria-labelledby="tab-teams" hidden>
+            <h2>Turmas</h2>
             <form id="form-turma" class="form-grid">
-                <input type="text" id="turma-nome" placeholder="Nome da Turma (ex: T1)" required aria-label="Nome da turma">
-                <input type="number" id="turma-inicio-folga" placeholder="1º Dia de Folga em Janeiro (1-31)" min="1" max="31" required aria-label="Primeiro dia de folga da turma">
+                <label>Nome da turma<input type="text" id="turma-nome" placeholder="Nome da Turma (ex: T1)" required aria-label="Nome da turma"></label>
+                <label>Primeira folga em janeiro<input type="number" id="turma-inicio-folga" placeholder="1º Dia de Folga em Janeiro (1-31)" min="1" max="31" required aria-label="Primeiro dia de folga da turma"></label>
             </form>
             <button id="btn-add-turma" class="btn-add" style="margin-top: 10px;" aria-label="Adicionar nova turma">Adicionar Turma</button>
             <div id="lista-turmas-container" style="margin-top: 15px;"></div>
-        </div>
-        <div class="section">
-            <h2>2. Adicionar Funcionário</h2>
+    </section>
+
+    <section class="scale-panel section" id="panel-employees" role="tabpanel" aria-labelledby="tab-employees" hidden>
+        <h2>Funcionários</h2>
+        <div class="scale-block">
+            <h3>Adicionar funcionário</h3>
             <form id="form-funcionario" class="form-grid">
-                <input type="text" id="func-nome" placeholder="Nome do Funcionário" required aria-label="Nome do funcionário">
-                <input type="text" id="func-drt" placeholder="DRT (Opcional)" aria-label="DRT do funcionário">
-                <select id="func-cargo" required aria-label="Cargo do funcionário">
+                <label>Nome completo<input type="text" id="func-nome" placeholder="Nome do Funcionário" required aria-label="Nome do funcionário"></label>
+                <label>DRT (opcional)<input type="text" id="func-drt" placeholder="DRT (Opcional)" aria-label="DRT do funcionário"></label>
+                <label>Cargo<select id="func-cargo" required aria-label="Cargo do funcionário">
                     <option value="OP1">OP1</option>
                     <option value="OP2">OP2</option>
                     <option value="Lider">Líder</option>
-                </select>
-                <select id="func-turma" required aria-label="Turma do funcionário"><option value="">Selecione uma turma...</option></select>
-                <select id="func-mes-ferias" aria-label="Mês de férias programadas do funcionário">
+                </select></label>
+                <label>Turma<select id="func-turma" required aria-label="Turma do funcionário"><option value="">Selecione uma turma...</option></select></label>
+                <label>Férias programadas<select id="func-mes-ferias" aria-label="Mês de férias programadas do funcionário">
                     <option value="">Mês de Férias Programadas (Opcional)</option>
                     <option value="Janeiro">Janeiro</option><option value="Fevereiro">Fevereiro</option>
                     <option value="Março">Março</option><option value="Abril">Abril</option>
@@ -399,21 +407,24 @@
                     <option value="Julho">Julho</option><option value="Agosto">Agosto</option>
                     <option value="Setembro">Setembro</option><option value="Outubro">Outubro</option>
                     <option value="Novembro">Novembro</option><option value="Dezembro">Dezembro</option>
-                </select>
+                </select></label>
             </form>
             <button id="btn-add-func" class="btn-add" style="margin-top: 10px;" aria-label="Adicionar novo funcionário">Adicionar Funcionário</button>
         </div>
-        <div class="section">
-            <h2>3. Funcionários Cadastrados</h2>
+        <div class="scale-block">
+            <h3>Funcionários cadastrados</h3>
             <div id="lista-funcionarios-container"></div>
         </div>
-    </div>
+    </section>
 
-    <div id="calendar-view-container">
+    <section class="scale-panel" id="calendar-view-container" role="tabpanel" aria-labelledby="tab-calendar">
         <div class="calendar-header">
-            <button id="prev-month-btn" class="calendar-nav-btn" aria-label="Mês anterior">Anterior</button>
-            <h2 id="calendar-month-year"></h2>
-            <button id="next-month-btn" class="calendar-nav-btn" aria-label="Próximo mês">Próximo</button>
+            <h2 id="calendar-month-year" aria-live="polite"></h2>
+            <div class="month-actions" aria-label="Navegação do calendário">
+                <button type="button" id="prev-month-btn" class="calendar-nav-btn" aria-label="Mês anterior">‹</button>
+                <button type="button" id="today-btn" class="calendar-nav-btn">Hoje</button>
+                <button type="button" id="next-month-btn" class="calendar-nav-btn" aria-label="Próximo mês">›</button>
+            </div>
         </div>
         <div class="legend">
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-trabalho-bg);"></span>Trabalho (T)</span>
@@ -422,12 +433,17 @@
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-atestado-bg);"></span>Atestado (A)</span>
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-lider-bg);"></span>Líder</span>
         </div>
-        <button id="edit-mode-btn" class="btn-edit-mode" aria-label="Ativar modo de edição para adicionar férias ou atestado">Adicionar Férias/Atestado</button>
-        <button id="show-chart-btn" class="btn-chart" aria-label="Ver gráfico de capacidade por turma">Ver Gráfico de Capacidade</button>
+        <button id="edit-mode-btn" class="btn-edit-mode" aria-pressed="false" aria-label="Ativar modo de edição para adicionar férias ou atestado">Adicionar Férias/Atestado</button>
         <div class="calendar" id="calendar-grid"></div>
         <div id="day-details-container"></div>
+    </section>
+
+    <section class="scale-panel section" id="panel-capacity" role="tabpanel" aria-labelledby="tab-capacity" hidden>
+        <h2 id="capacity-heading">Capacidade</h2>
         <div id="capacity-chart-container"></div>
-    </div>
+    </section>
+
+    <footer class="system-info">Escala de Folgas v5.20 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -512,14 +528,14 @@
 
     <div id="success-message"></div>
 
-</div>
+</main>
 
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // --- ELEMENTOS DO DOM ---
-    const mainContainer = document.getElementById('main-container');
-    const toggleViewBtn = document.getElementById('toggle-view-btn');
+    const tabs = [...document.querySelectorAll('.scale-tabs [role="tab"]')];
+    const capacityPanel = document.getElementById('panel-capacity');
     const calendarGrid = document.getElementById('calendar-grid');
     const dayDetailsContainer = document.getElementById('day-details-container');
     const btnAddTurma = document.getElementById('btn-add-turma');
@@ -529,7 +545,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const selectFuncMesFerias = document.getElementById('func-mes-ferias'); 
     const listaFuncionariosContainer = document.getElementById('lista-funcionarios-container');
     const editModeBtn = document.getElementById('edit-mode-btn');
-    const showChartBtn = document.getElementById('show-chart-btn'); 
     const capacityChartContainer = document.getElementById('capacity-chart-container'); 
     
     const exceptionModal = document.getElementById('full-exception-modal'); 
@@ -736,10 +751,8 @@ document.addEventListener('DOMContentLoaded', function() {
         renderizarSelectTurmas();
         renderizarTabelaFuncionarios();
         renderizarCalendario();
-        capacityChartContainer.style.display = 'none'; // Esconde o gráfico ao renderizar tudo
-        showChartBtn.textContent = 'Ver Gráfico de Capacidade'; // Reseta texto do botão do gráfico
         dayDetailsContainer.innerHTML = ''; // Limpa detalhes do dia
-        destruirGraficosAtivos(); // Destrói gráficos antigos para evitar lixo
+        if (!capacityPanel.hidden) renderizarGraficoCapacidade();
         console.log('renderizarTudo executado');
     }
 
@@ -799,7 +812,7 @@ document.addEventListener('DOMContentLoaded', function() {
         calendarGrid.innerHTML = '';
         const ano = dataNavegacao.getFullYear();
         const mes = dataNavegacao.getMonth();
-        document.getElementById('calendar-month-year').textContent = `${dataNavegacao.toLocaleString('pt-BR', { month: 'long' })} de ${ano}`.toUpperCase();
+        document.getElementById('calendar-month-year').textContent = `${dataNavegacao.toLocaleString('pt-BR', { month: 'long' })} de ${ano}`;
         
         const primeiroDiaDoMes = new Date(ano, mes, 1);
         const dataInicioGrid = new Date(primeiroDiaDoMes);
@@ -816,6 +829,7 @@ document.addEventListener('DOMContentLoaded', function() {
             calendarGrid.appendChild(dayNameCell);
         });
 
+        const hoje = new Date().toDateString();
         for (let i = 0; i < 42; i++) {
             const diaAtual = new Date(dataInicioGrid);
             diaAtual.setDate(diaAtual.getDate() + i);
@@ -825,6 +839,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const dayCell = document.createElement('div');
             dayCell.className = 'calendar-day';
             dayCell.dataset.date = dateString;
+            if (diaAtual.getMonth() === mes) {
+                dayCell.tabIndex = 0;
+                dayCell.setAttribute('aria-label', diaAtual.toLocaleDateString('pt-BR', { dateStyle: 'full' }));
+                if (diaAtual.toDateString() === hoje) {
+                    dayCell.classList.add('is-today');
+                    dayCell.setAttribute('aria-current', 'date');
+                }
+            }
 
             if (diaAtual.getMonth() !== mes) {
                 dayCell.classList.add('other-month');
@@ -1122,22 +1144,21 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function renderizarGraficoCapacidade() {
-        destruirGraficosAtivos(); // Destrói gráficos anteriores para evitar duplicatas
+        destruirGraficosAtivos();
+        document.getElementById('capacity-heading').textContent = 'Capacidade · ' + dataNavegacao.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
         capacityChartContainer.innerHTML = '<h3>Proporção de Trabalho vs. Folga (Baseada na Escala 6x2)</h3>';
         const ano = dataNavegacao.getFullYear();
         const mes = dataNavegacao.getMonth();
 
         if (turmas.length === 0) {
             capacityChartContainer.innerHTML += '<p style="width: 100%; text-align: center;">Nenhuma turma cadastrada para exibir o gráfico.</p>';
-            capacityChartContainer.style.display = 'flex'; 
-            capacityChartContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
             return;
         }
 
         // Ordena as turmas pelo nome
-        turmas.sort((a, b) => a.nome.localeCompare(b.nome));
+        const turmasOrdenadas = [...turmas].sort((a, b) => a.nome.localeCompare(b.nome));
 
-        turmas.forEach(turma => {
+        turmasOrdenadas.forEach(turma => {
             const capacidadeBase = calcularCapacidadeTurmaParaMes(turma, ano, mes);
             const diasTrabalhoTurma = capacidadeBase.trabalho;
             const diasFolgaTurma = capacidadeBase.folga;
@@ -1158,6 +1179,10 @@ document.addEventListener('DOMContentLoaded', function() {
             capacityChartContainer.appendChild(chartWrapper);
 
             // Obter o contexto do canvas para Chart.js
+            if (typeof Chart === 'undefined') {
+                chartWrapper.querySelector('.chart-canvas-container').hidden = true;
+                return;
+            }
             const ctx = document.getElementById(`chart-${turma.nome}`).getContext('2d');
 
             // Criar o gráfico de rosca
@@ -1201,8 +1226,6 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
 
-        capacityChartContainer.style.display = 'flex'; // Importante para o flexbox
-        capacityChartContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
 
@@ -1328,38 +1351,41 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
 
-    toggleViewBtn.addEventListener('click', () => {
-        mainContainer.classList.toggle('view-mode-edit');
-        const isEditModeView = mainContainer.classList.contains('view-mode-edit');
-        toggleViewBtn.textContent = isEditModeView ? 'Ver Escala no Calendário' : 'Gerenciar Turmas e Funcionários';
-        if (!isEditModeView) { 
-            isEditMode = false;
-            editModeBtn.classList.remove('active');
-            calendarGrid.classList.remove('edit-mode-active');
-            dayDetailsContainer.innerHTML = ''; 
-            capacityChartContainer.style.display = 'none'; 
-            showChartBtn.textContent = 'Ver Gráfico de Capacidade'; 
-            renderizarCalendario(); 
-            destruirGraficosAtivos(); // Garante que gráficos são destruídos ao sair da visualização de edição
-        } else {
-             calendarGrid.innerHTML = '';
-             dayDetailsContainer.innerHTML = '';
-             capacityChartContainer.style.display = 'none'; 
-             showChartBtn.textContent = 'Ver Gráfico de Capacidade';
-             document.getElementById('calendar-month-year').textContent = '';
-             destruirGraficosAtivos(); // Garante que gráficos são destruídos ao entrar na visualização de edição
+    function abrirAba(selected) {
+        for (const tab of tabs) {
+            const active = tab === selected;
+            tab.setAttribute('aria-selected', active);
+            tab.tabIndex = active ? 0 : -1;
+            document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
         }
+        if (capacityPanel.hidden) destruirGraficosAtivos();
+        else renderizarGraficoCapacidade();
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => abrirAba(tab));
+        tab.addEventListener('keydown', e => {
+            const destinations = {
+                ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                ArrowRight: (index + 1) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1
+            };
+            if (!Object.hasOwn(destinations, e.key)) return;
+            e.preventDefault();
+            const target = tabs[destinations[e.key]];
+            abrirAba(target);
+            target.focus();
+        });
     });
 
     editModeBtn.addEventListener('click', () => {
         isEditMode = !isEditMode;
         editModeBtn.classList.toggle('active', isEditMode);
+        editModeBtn.setAttribute('aria-pressed', isEditMode);
         calendarGrid.classList.toggle('edit-mode-active', isEditMode);
         if (isEditMode) {
             dayDetailsContainer.innerHTML = `<div class="edit-mode-info"><b>Modo de Edição Ativo:</b> Clique em qualquer dia para adicionar/editar exceções.</div>`;
-            capacityChartContainer.style.display = 'none'; 
-            showChartBtn.textContent = 'Ver Gráfico de Capacidade';
-            destruirGraficosAtivos(); // Destrói gráficos ao entrar no modo de edição
         } else {
             dayDetailsContainer.innerHTML = ''; 
             exceptionModal.style.display = 'none'; 
@@ -1367,34 +1393,29 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    showChartBtn.addEventListener('click', () => {
-        if (capacityChartContainer.style.display === 'flex') {
-            capacityChartContainer.style.display = 'none';
-            showChartBtn.textContent = 'Ver Gráfico de Capacidade';
-            destruirGraficosAtivos(); // Destrói os gráficos quando escondidos
-        } else {
-            renderizarGraficoCapacidade();
-            dayDetailsContainer.innerHTML = ''; 
-            showChartBtn.textContent = 'Esconder Gráfico';
-        }
-    });
+    function exibirMes(data) {
+        dataNavegacao = data;
+        renderizarCalendario();
+        dayDetailsContainer.innerHTML = '';
+    }
 
     document.getElementById('prev-month-btn').addEventListener('click', () => {
-        dataNavegacao.setMonth(dataNavegacao.getMonth() - 1);
-        renderizarCalendario();
-        capacityChartContainer.style.display = 'none'; 
-        showChartBtn.textContent = 'Ver Gráfico de Capacidade';
-        dayDetailsContainer.innerHTML = '';
-        destruirGraficosAtivos(); // Destrói gráficos ao mudar o mês
+        exibirMes(new Date(dataNavegacao.getFullYear(), dataNavegacao.getMonth() - 1, 1));
     });
 
     document.getElementById('next-month-btn').addEventListener('click', () => {
-        dataNavegacao.setMonth(dataNavegacao.getMonth() + 1);
-        renderizarCalendario();
-        capacityChartContainer.style.display = 'none'; 
-        showChartBtn.textContent = 'Ver Gráfico de Capacidade';
-        dayDetailsContainer.innerHTML = '';
-        destruirGraficosAtivos(); // Destrói gráficos ao mudar o mês
+        exibirMes(new Date(dataNavegacao.getFullYear(), dataNavegacao.getMonth() + 1, 1));
+    });
+
+    document.getElementById('today-btn').addEventListener('click', () => {
+        exibirMes(new Date());
+        calendarGrid.querySelector('[aria-current="date"]')?.focus();
+    });
+
+    calendarGrid.addEventListener('keydown', e => {
+        if (!e.target.matches('.calendar-day:not(.other-month)') || !['Enter', ' '].includes(e.key)) return;
+        e.preventDefault();
+        e.target.click();
     });
 
     calendarGrid.addEventListener('click', (e) => {
@@ -1413,9 +1434,6 @@ document.addEventListener('DOMContentLoaded', function() {
             abrirFullExceptionModal(dateString, funcIdToPreselect);
         } else {
             renderizarDetalhesDoDia(data);
-            capacityChartContainer.style.display = 'none'; 
-            showChartBtn.textContent = 'Ver Gráfico de Capacidade';
-            destruirGraficosAtivos(); // Destrói gráficos ao ver detalhes do dia
         }
     });
 
