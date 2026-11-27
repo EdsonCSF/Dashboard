@@ -414,16 +414,20 @@
 
         #panel-volumetria .input-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-            margin-bottom: 32px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
         #panel-volumetria .field {
             background: #161921;
             border: 1px solid #2a3045;
             border-radius: 10px;
-            padding: 16px 18px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 10rem);
+            align-items: center;
+            gap: 10px;
+            padding: 5px 12px;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
@@ -438,7 +442,7 @@
             letter-spacing: 0.14em;
             text-transform: uppercase;
             color: #7a8099;
-            margin-bottom: 8px;
+            line-height: 1.25;
         }
 
         #panel-volumetria .field .unit {
@@ -449,8 +453,13 @@
 
         #panel-volumetria .field input {
             width: 100%;
-            background: transparent;
-            border: none;
+            min-width: 0;
+            min-height: 34px;
+            padding: 2px 6px;
+            background: #0d0f14;
+            border: 1px solid #2a3045;
+            border-radius: 6px;
+            text-align: right;
             outline: none;
             color: #e8eaf0;
             font-family: 'DM Mono', monospace;
@@ -850,15 +859,16 @@
             #panel-volumetria .container { padding: 12px 10px 0; }
             #panel-volumetria .input-label { margin-bottom: 6px; }
             #panel-volumetria .input-grid { gap: 6px; margin-bottom: 8px; }
-            #panel-volumetria .field { min-width: 0; padding: 6px 7px; }
+            #panel-volumetria .field {
+                grid-template-columns: minmax(0, 1fr) clamp(68px, 24vw, 112px);
+                padding: 3px 7px;
+            }
             #panel-volumetria .field label {
-                margin-bottom: 2px;
                 line-height: 1.2;
                 font-size: 0.65rem;
                 letter-spacing: 0;
             }
             #panel-volumetria .field-name {
-                display: block;
                 font-size: 0.78rem;
             }
             #panel-volumetria .field .unit { font-size: 0.64rem; }
