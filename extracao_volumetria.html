@@ -75,271 +75,160 @@
            ABA 1 — EXTRAÇÃO (código original preservado)
         =================================================== */
         #panel-extracao {
-            background-color: #f5f5f5;
+            background: #0d0f14;
             min-height: calc(100vh - 55px);
+            color: #e8eaf0;
+            font-family: 'DM Mono', monospace;
         }
 
-        #panel-extracao .container {
-            background-color: #fff;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            max-width: 900px;
-            margin: 40px auto;
-            transition: box-shadow 0.3s ease;
-        }
-
-        #panel-extracao .container:hover {
-            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        #panel-extracao header {
+            background: linear-gradient(135deg, #0d0f14, #161c2e 60%, #0d1220);
+            border-bottom: 1px solid #2a3045;
+            padding: 36px 40px 28px;
         }
 
         #panel-extracao h1 {
-    font-family: 'DM Serif Display', serif;
-    font-size: 2.1rem;
-    letter-spacing: -0.02em;
-    color: #ffffff;
-    line-height: 1.1;
-    text-align: center;
-    margin-bottom: 24px;
-    padding: 22px 24px;
-    position: relative;
-    background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #388e3c 100%);
-    border: 1px solid #4caf50;
-    border-radius: 14px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    overflow: hidden;
-}
+            font: 2.1rem/1.1 'DM Serif Display', serif;
+            letter-spacing: -0.02em;
+        }
 
-#panel-extracao h1::before {
-    content: '';
-    position: absolute;
-    top: -50px;
-    right: -50px;
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
-    pointer-events: none;
-}
+        #panel-extracao header span { color: #72b9ff; font-style: italic; }
 
-#panel-extracao h1::after {
-    display: none;
-}
-
-        #panel-extracao .developer-credits {
-    text-align: center;
-    margin-top: 40px;
-    padding: 20px 15px;
-    background: #1f2f22;
-    border-top: 1px solid #4caf50;
-    border-radius: 0 0 12px 12px;
-    font-size: 0.85em;
-    color: #c8e6c9;
-    letter-spacing: 0.04em;
-}
-
-#panel-extracao .developer-credits h3 {
-    color: #ffffff;
-    margin-bottom: 8px;
-    font-size: 1em;
-}
-
-#panel-extracao .developer-credits a {
-    color: #a5d6a7;
-    text-decoration: none;
-}
-
-#panel-extracao .developer-credits a:hover {
-    color: #ffffff;
-    text-decoration: underline;
-}
-
-        #panel-extracao h2 {
-            color: #2e7d32;
-            margin-bottom: 20px;
-            font-size: 1.5em;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #a5d6a7;
+        #panel-extracao .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 24px 0;
         }
 
         #panel-extracao .section {
-            margin-bottom: 30px;
-            border: 1px solid #a5d6a7;
-            padding: 25px;
+            display: grid;
+            gap: 8px;
+            margin-bottom: 14px;
+            border: 1px solid #2a3045;
+            padding: 14px;
             border-radius: 10px;
-            background-color: #fff;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            transition: transform 0.2s ease;
+            background: #111622;
+            min-width: 0;
         }
 
-        #panel-extracao .section:hover { transform: translateY(-2px); }
+        #panel-extracao h2, #panel-extracao .total-section h3 {
+            color: #72b9ff;
+            font-size: 1rem;
+        }
 
-        #panel-extracao .section p {
-            margin-bottom: 20px;
-            color: #555;
-            font-style: italic;
-            text-align: center;
-            font-weight: 500;
+        #panel-extracao .section > p,
+        #panel-extracao .formula,
+        #panel-extracao .unit {
+            font-size: 0.77rem;
+            color: #a6afc6;
         }
 
         #panel-extracao .calculation-entry {
-            display: flex;
-            flex-direction: column;
-            margin-bottom: 20px;
-            padding: 18px;
-            border: 1px solid #e0e0e0;
+            padding: 8px;
+            border: 1px solid #2a3045;
+            border-left: 3px solid #3b82f6;
             border-radius: 8px;
-            background-color: #fff;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            transition: box-shadow 0.2s ease;
+            background: #161921;
         }
 
-        #panel-extracao .calculation-entry:hover { box-shadow: 0 3px 8px rgba(0,0,0,0.1); }
-
-        #panel-extracao .input-fields-row,
-        #panel-extracao .formula-output-row {
-            display: flex;
-            align-items: center;
-            width: 100%;
-        }
-
-        #panel-extracao .input-fields-row {
-            margin-bottom: 12px;
-            justify-content: flex-start;
-        }
+        #panel-extracao .calculation-entry + .calculation-entry { margin-top: 8px; }
+        #panel-extracao .input-fields-row { display: grid; gap: 6px; }
 
         #panel-extracao .input-pair {
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 10rem);
             align-items: center;
-            margin-right: 20px;
+            gap: 8px;
         }
-
-        #panel-extracao .input-pair:last-child { margin-right: 0; }
 
         #panel-extracao .input-pair label {
-            margin-right: 8px;
-            font-weight: 600;
-            white-space: nowrap;
-            color: #444;
-        }
-
-        #panel-extracao .input-pair input[type="number"] {
-            width: 100px;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 1em;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        #panel-extracao .input-pair input[type="number"]:focus {
-            border-color: #4caf50;
-            box-shadow: 0 0 0 2px rgba(76,175,80,0.2);
-            outline: none;
-        }
-
-        #panel-extracao .formula-output-row { justify-content: flex-end; }
-
-        #panel-extracao .formula-output-row .formula { 
-            margin-right: 15px;
-            font-weight: 600;
-            color: #555;
-        }
-
-        #panel-extracao .formula-output-row .result {
+            font-size: 0.82rem;
             font-weight: 700;
-            color: #2e7d32;
-            min-width: 120px;
-            text-align: right;
-            font-size: 1.1em;
-            background-color: #e8f5e9;
-            padding: 5px 10px;
-            border-radius: 4px;
+            color: #72b9ff;
         }
 
-        #panel-extracao .add-row-button {
-            display: block;
+        #panel-extracao .input-pair input {
             width: 100%;
-            padding: 12px;
-            background-color: #2e7d32;
-            color: white;
-            border: none;
+            min-width: 0;
+            min-height: 40px;
+            padding: 3px 6px;
+            background: #0d0f14;
+            border: 1px solid #2a3045;
             border-radius: 6px;
-            font-size: 1em;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: background-color 0.3s ease, transform 0.1s ease;
+            color: #e8eaf0;
+            font: inherit;
+            font-size: 1rem;
+            text-align: right;
         }
 
-        #panel-extracao .add-row-button:hover { background-color: #1b5e20; }
-        #panel-extracao .add-row-button:active { transform: scale(0.98); }
-        #panel-extracao .add-row-button:disabled {
-            background-color: #cccccc;
-            cursor: not-allowed;
-            transform: none;
+        #panel-extracao .input-pair input:focus-visible,
+        #panel-extracao button:focus-visible { outline: 2px solid #72b9ff; outline-offset: 2px; }
+
+        #panel-extracao .formula-output-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+            border-top: 1px solid #2a3045;
+            margin-top: 8px;
+            padding-top: 6px;
         }
+
+        #panel-extracao .result { color: #93c5fd; font-weight: 700; }
+
+        #panel-extracao .add-row-button,
+        #panel-extracao .calculate-button {
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 10px;
+            border: 1px solid #38578a;
+            border-radius: 8px;
+            background: #172744;
+            color: #b7d9ff;
+            font: inherit;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        #panel-extracao .calculate-button {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+        }
+
+        #panel-extracao button:hover { filter: brightness(1.15); }
+        #panel-extracao button:disabled { opacity: 0.55; cursor: not-allowed; }
 
         #panel-extracao .total-section {
-            margin-top: 40px;
-            padding-top: 25px;
-            border-top: 2px solid #2e7d32;
+            margin-top: 12px;
+            padding: 14px;
+            border: 1px solid #38578a;
+            border-radius: 10px;
+            background: #111c30;
             text-align: center;
         }
 
-        #panel-extracao .total-section h3 {
-            color: #2e7d32;
-            margin-bottom: 15px;
-            font-size: 1.4em;
-        }
+        #panel-extracao #totalResult { color: #e8eaf0; font-size: 1.55rem; font-weight: 700; }
 
-        #panel-extracao #totalResult {
-            font-size: 2em;
-            font-weight: 700;
-            color: #1b5e20;
-            background-color: #e8f5e9;
-            padding: 12px 25px;
-            border-radius: 8px;
-            display: inline-block;
-            min-width: 220px;
+        #panel-extracao .developer-credits {
+            margin-top: 24px;
+            padding: 14px 0;
+            border-top: 1px solid #2a3045;
+            color: #a6afc6;
             text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 0.72rem;
         }
 
-        #panel-extracao .unit {
-            font-size: 1.2em;
-            color: #555;
-            margin-top: 8px;
-            font-weight: 500;
-        }
-
-        #panel-extracao button.calculate-button {
-            display: block;
-            width: 100%;
-            padding: 15px;
-            background-color: #2e7d32;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.2em;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 30px;
-            transition: background-color 0.3s ease, transform 0.1s ease;
-        }
-
-        #panel-extracao button.calculate-button:hover { background-color: #1b5e20; }
-        #panel-extracao button.calculate-button:active { transform: scale(0.98); }
+        #panel-extracao .developer-credits a { color: #93c5fd; }
 
         @media (max-width: 600px) {
-            #panel-extracao .container { margin: 20px 10px; padding: 20px; }
-            #panel-extracao h1 { font-size: 1.8em; }
-            #panel-extracao .input-fields-row { flex-direction: column; align-items: flex-start; }
-            #panel-extracao .input-pair { margin-right: 0; margin-bottom: 12px; width: 100%; }
-            #panel-extracao .input-pair input[type="number"] { width: 100%; }
-            #panel-extracao .formula-output-row { justify-content: flex-start; }
-            #panel-extracao .formula-output-row .formula { margin-right: 10px; }
-            #panel-extracao #totalResult { font-size: 1.6em; min-width: 180px; padding: 10px 20px; }
+            #panel-extracao header { padding: 10px 12px; }
+            #panel-extracao h1 { font-size: clamp(1.15rem, 4.8vw, 1.6rem); }
+            #panel-extracao .container { padding: 12px 10px 0; }
+            #panel-extracao .section { padding: 9px; }
+            #panel-extracao .input-pair {
+                grid-template-columns: minmax(0, 1fr) clamp(68px, 24vw, 112px);
+            }
         }
 
         /* ===================================================
@@ -454,7 +343,7 @@
         #panel-volumetria .field input {
             width: 100%;
             min-width: 0;
-            min-height: 34px;
+            min-height: 42px;
             padding: 2px 6px;
             background: #0d0f14;
             border: 1px solid #2a3045;
@@ -840,7 +729,7 @@
         }
 
         @media (max-width: 600px) {
-            body:has(#panel-volumetria.active) .tab-btn {
+            .tab-nav .tab-btn {
                 min-height: 44px;
                 padding: 6px 4px;
                 gap: 3px;
@@ -861,7 +750,7 @@
             #panel-volumetria .input-grid { gap: 6px; margin-bottom: 8px; }
             #panel-volumetria .field {
                 grid-template-columns: minmax(0, 1fr) clamp(68px, 24vw, 112px);
-                padding: 3px 7px;
+                padding: 4px 7px;
             }
             #panel-volumetria .field label {
                 line-height: 1.2;
@@ -873,7 +762,7 @@
             }
             #panel-volumetria .field .unit { font-size: 0.64rem; }
             #panel-volumetria .field input {
-                min-height: 32px;
+                min-height: 40px;
                 font-size: 1rem;
             }
             #panel-volumetria .calc-btn { min-height: 44px; padding: 8px; }
@@ -897,11 +786,8 @@
          ABA 1 — EXTRAÇÃO
     =================================================== -->
     <div class="tab-panel" id="panel-extracao">
+        <header><h1>Extração <span>Wheaton</span></h1></header>
         <div class="container">
-            <h1>Calcular Extração</h1>
-
-  
-
             <div class="section">
                 <h2>Cálculo Rodando</h2>
                 <p>(Peso) x (Velocidade) x 1440</p>
@@ -1146,9 +1032,8 @@
                     <div class="calculation-entry">
                         <div class="input-fields-row">
                             <div class="input-pair">
-                                <label for="pesoRodando${rodandoRowCount}">Peso ${rodandoRowCount + 1}:</label>
+                                <label for="pesoRodando${rodandoRowCount}">Peso ${rodandoRowCount + 1} <span class="unit">g</span></label>
                                 <input type="number" id="pesoRodando${rodandoRowCount}" value="0" step="0.01" oninput="calcularTudo()">
-                                <span style="margin-left:6px;font-weight:600;color:#555;">g</span>
                             </div>
                             <div class="input-pair">
                                 <label for="velocidadeRodando${rodandoRowCount}">Velocidade ${rodandoRowCount + 1}:</label>
@@ -1178,9 +1063,8 @@
                     <div class="calculation-entry">
                         <div class="input-fields-row">
                             <div class="input-pair">
-                                <label for="pesoDrenando${drenandoRowCount}">Peso ${drenandoRowCount + 1}:</label>
+                                <label for="pesoDrenando${drenandoRowCount}">Peso ${drenandoRowCount + 1} <span class="unit">g</span></label>
                                 <input type="number" id="pesoDrenando${drenandoRowCount}" value="0" step="0.01" oninput="calcularTudo()">
-                                <span style="margin-left:6px;font-weight:600;color:#555;">g</span>
                             </div>
                         </div>
                         <div class="formula-output-row">
