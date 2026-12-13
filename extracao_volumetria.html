@@ -873,6 +873,19 @@
         @media (max-width: 600px) {
             .wheaton-theme-toggle { padding-inline: 6px; font-size: 0.72rem; }
         }
+        .ex-history-tools, #panel-volumetria .history-heading {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px;
+        }
+        #panel-volumetria .history-heading { justify-content: space-between; }
+        #panel-volumetria .history-heading .section-label { margin: 0; }
+        .calculator-history-button {
+            min-height: 44px; padding: 7px 12px; border: 1px solid currentColor;
+            border-radius: 8px; background: transparent; color: inherit; font: inherit;
+            font-size: 0.8rem; cursor: pointer;
+        }
+        #panel-extracao .calculator-history-button { color: var(--ex-accent); background: var(--ex-soft); }
+        .calculator-history-button:disabled { opacity: 0.55; cursor: default; }
+        #exHistoryStatus, #weightHistoryStatus { font-size: 0.78rem; margin: 0 0 12px; }
     </style>
 </head>
 <body>
@@ -894,6 +907,11 @@
     <div class="tab-panel" id="panel-extracao">
         <header><h1>Extração <span>Wheaton</span></h1></header>
         <div class="container">
+            <div class="ex-history-tools">
+                <button type="button" class="calculator-history-button" id="loadExtraction" onclick="abrirUltimaExtracao()" disabled>Último histórico</button>
+                <button type="button" class="calculator-history-button" onclick="novaExtracao()">Nova extração</button>
+            </div>
+            <p id="exHistoryStatus" role="status"></p>
             <div class="section">
                 <h2>Cálculo Rodando</h2>
                 <p>(Peso) x (Velocidade) x 1440</p>
@@ -912,7 +930,7 @@
                 <button id="addDrenandoBtn" class="add-row-button" onclick="addDrenandoRow()">+ Adicionar Linha Drenando</button>
             </div>
 
-            <button class="calculate-button" onclick="calcularTudo()">Calcular Tudo</button>
+            <button class="calculate-button" onclick="salvarExtracao()">Calcular Tudo</button>
 
             <div class="total-section">
                 <h3>Total Geral</h3>
@@ -972,14 +990,18 @@
 
             <button class="calc-btn" onclick="calcular()">▶ Calcular Range</button>
 
-            <button class="hist-btn" onclick="toggleHistorico()">
+            <button class="hist-btn" id="historyToggle" onclick="toggleHistorico()" aria-controls="historyPanel" aria-expanded="false">
                 ◷ Histórico
                 <span class="hist-count" id="histCount">0</span>
             </button>
 
             <!-- HISTORY PANEL -->
             <div class="history-panel" id="historyPanel">
-                <div class="section-label">Últimos 5 resultados</div>
+                <div class="history-heading">
+                    <div class="section-label">Últimos 5 resultados</div>
+                    <button type="button" class="calculator-history-button" id="clearWeightHistory" onclick="limparHistorico()" disabled>Limpar histórico</button>
+                </div>
+                <p id="weightHistoryStatus" role="status" hidden></p>
                 <div id="historyContent"></div>
             </div>
 
@@ -1145,9 +1167,94 @@
         /* ========================================
            EXTRAÇÃO — JavaScript original completo
         ======================================== */
+        const CHAVE_EXTRA = 'wheaton-extracao-ultimo-v1';
+        const CHAVE_PESO = 'wheaton-peso-historico-v1';
+
+        function lerLocal(chave, padrao) {
+            try { return JSON.parse(localStorage.getItem(chave)) ?? padrao; }
+            catch { return padrao; }
+        }
+
+        function gravarLocal(chave, dados) {
+            try {
+                localStorage.setItem(chave, JSON.stringify(dados));
+                return true;
+            } catch { return false; }
+        }
+
+        function dataCalculo(timestamp) {
+            return new Date(timestamp).toLocaleString('pt-BR');
+        }
+
+        function dataValida(timestamp) {
+            return Number.isFinite(timestamp) && timestamp > 0 && timestamp <= 8640000000000000;
+        }
+
         const MAX_LINHAS = 10; // Máximo de linhas permitidas
         let rodandoRowCount = 0; // Contador de linhas Rodando
         let drenandoRowCount = 0; // Contador de linhas Drenando
+        let ultimaExtracao = lerLocal(CHAVE_EXTRA, null);
+
+        function extracaoValida(dados) {
+            const campo = v => typeof v === 'string' && (v === '' || Number.isFinite(Number(v)));
+            const linhas = (lista, colunas) => Array.isArray(lista) &&
+                lista.length > 0 && lista.length <= MAX_LINHAS &&
+                lista.every(linha => Array.isArray(linha) && linha.length === colunas && linha.every(campo));
+            return dados && dataValida(dados.data) && linhas(dados.rodando, 2) && linhas(dados.drenando, 1);
+        }
+        if (!extracaoValida(ultimaExtracao)) ultimaExtracao = null;
+
+        function statusExtracao(texto) {
+            document.getElementById('loadExtraction').disabled = !ultimaExtracao;
+            document.getElementById('exHistoryStatus').textContent = texto;
+        }
+
+        function salvarExtracao() {
+            calcularTudo();
+            const campo = id => document.getElementById(id).value;
+            const rodando = Array.from({length: rodandoRowCount}, (_, i) =>
+                [campo('pesoRodando' + i), campo('velocidadeRodando' + i)]);
+            const drenando = Array.from({length: drenandoRowCount}, (_, i) => [campo('pesoDrenando' + i)]);
+            if (![...rodando, ...drenando].some(linha => linha.every(v => v !== '' && Number.isFinite(Number(v))))) {
+                statusExtracao('Preencha pelo menos uma linha completa para salvar.');
+                return;
+            }
+            ultimaExtracao = { rodando, drenando, data: Date.now() };
+            const gravado = gravarLocal(CHAVE_EXTRA, ultimaExtracao);
+            statusExtracao(gravado ? 'Extração salva em ' + dataCalculo(ultimaExtracao.data) + '.'
+                : 'O navegador não permitiu salvar. Histórico disponível só nesta sessão.');
+        }
+
+        function preencherExtracao(rodando, drenando) {
+            document.getElementById('rodandoInputs').replaceChildren();
+            document.getElementById('drenandoInputs').replaceChildren();
+            rodandoRowCount = 0;
+            drenandoRowCount = 0;
+            document.getElementById('addRodandoBtn').disabled = false;
+            document.getElementById('addDrenandoBtn').disabled = false;
+            rodando.forEach(([peso, velocidade], i) => {
+                addRodandoRow();
+                document.getElementById('pesoRodando' + i).value = peso;
+                document.getElementById('velocidadeRodando' + i).value = velocidade;
+            });
+            drenando.forEach(([peso], i) => {
+                addDrenandoRow();
+                document.getElementById('pesoDrenando' + i).value = peso;
+            });
+            calcularTudo();
+        }
+
+        function abrirUltimaExtracao() {
+            if (!ultimaExtracao) return;
+            preencherExtracao(ultimaExtracao.rodando, ultimaExtracao.drenando);
+            statusExtracao('Carregada de ' + dataCalculo(ultimaExtracao.data) + '. Edite e toque em Calcular Tudo para salvar.');
+        }
+
+        function novaExtracao() {
+            preencherExtracao([['', '']], [['']]);
+            statusExtracao(ultimaExtracao ? 'Tela limpa. O último histórico continua disponível.' : 'Nenhuma extração salva ainda.');
+            document.getElementById('pesoRodando0').focus();
+        }
 
         // Função para formatar números no padrão brasileiro (milhares com ponto, decimal com vírgula)
         function formatarNumeroBR(numero) {
@@ -1267,15 +1374,22 @@
         document.addEventListener('DOMContentLoaded', () => {
             addRodandoRow(); // Adiciona a primeira linha Rodando
             addDrenandoRow(); // Adiciona a primeira linha Drenando
+            statusExtracao(ultimaExtracao ? 'Última extração de ' + dataCalculo(ultimaExtracao.data) + '.' : 'Nenhuma extração salva ainda.');
         });
 
         /* ========================================
            VOLUMETRIA — JavaScript original completo
         ======================================== */
 
-        // --- Histórico (máx 5 entradas, memória da sessão) ---
-        var historico = [];
-        var histVisible = false;
+        const MAX_HISTORICO_PESO = 5;
+        const dadosPeso = lerLocal(CHAVE_PESO, []);
+        let historico = Array.isArray(dadosPeso) ? dadosPeso.filter(entrada =>
+            entrada && dataValida(entrada.data) &&
+            ['vS', 'vI', 'pS', 'vMx', 'vMn'].every(chave => Number.isFinite(entrada.inputs?.[chave])) &&
+            ['maxTrab', 'acima', 'ideal', 'abaixo', 'minTrab'].every(chave => Number.isFinite(entrada.results?.[chave]))
+        ).slice(0, MAX_HISTORICO_PESO) : [];
+        let histVisible = false;
+        atualizarContagemPeso();
 
         function parseDecimal(str) {
             if (!str) return NaN;
@@ -1315,7 +1429,7 @@
             const vMx = parseDecimal(document.getElementById('volMax').value);
             const vMn = parseDecimal(document.getElementById('volMin').value);
 
-            if ([vS, vI, pS, vMx, vMn].some(isNaN)) {
+            if ([vS, vI, pS, vMx, vMn].some(v => !Number.isFinite(v))) {
                 showError('⚠ Preencha todos os campos antes de calcular.');
                 return;
             }
@@ -1341,7 +1455,7 @@
             salvarHistorico({
                 inputs: { vS: vS, vI: vI, pS: pS, vMx: vMx, vMn: vMn },
                 results: { maxTrab: maxTrab, acima: acima, ideal: ideal, abaixo: abaixo, minTrab: minTrab },
-                hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                data: Date.now()
             });
 
             document.getElementById('resultsPanel').classList.add('visible');
@@ -1350,13 +1464,38 @@
 
         function salvarHistorico(entrada) {
             historico.unshift(entrada);
-            if (historico.length > 5) historico.pop();
-            document.getElementById('histCount').textContent = historico.length;
+            historico = historico.slice(0, MAX_HISTORICO_PESO);
+            statusPeso(gravarLocal(CHAVE_PESO, historico) ? '' : 'Histórico disponível só nesta sessão.');
+            atualizarContagemPeso();
             if (histVisible) renderHistorico();
+        }
+
+        function atualizarContagemPeso() {
+            document.getElementById('histCount').textContent = historico.length;
+            document.getElementById('clearWeightHistory').disabled = historico.length === 0;
+        }
+
+        function statusPeso(texto) {
+            const status = document.getElementById('weightHistoryStatus');
+            status.hidden = !texto;
+            status.textContent = texto;
+        }
+
+        function limparHistorico() {
+            if (!historico.length || !window.confirm('Limpar os cálculos de peso salvos neste navegador?')) return;
+            if (!gravarLocal(CHAVE_PESO, [])) {
+                statusPeso('O navegador não permitiu limpar o histórico salvo.');
+                return;
+            }
+            historico = [];
+            atualizarContagemPeso();
+            renderHistorico();
+            statusPeso('Histórico de peso limpo.');
         }
 
         function toggleHistorico() {
             histVisible = !histVisible;
+            document.getElementById('historyToggle').setAttribute('aria-expanded', String(histVisible));
             const panel = document.getElementById('historyPanel');
             if (histVisible) {
                 renderHistorico();
@@ -1369,7 +1508,7 @@
         function renderHistorico() {
             const container = document.getElementById('historyContent');
             if (historico.length === 0) {
-                container.innerHTML = '<div class="hist-empty">Nenhum cálculo realizado ainda nesta sessão.</div>';
+                container.innerHTML = '<div class="hist-empty">Nenhum cálculo salvo neste navegador.</div>';
                 return;
             }
             container.innerHTML = historico.map(function(h, i) {
@@ -1377,7 +1516,7 @@
                 return '<div class="hist-item">'
                     + '<div class="hist-item-header">'
                     +   '<span class="hist-item-num">Cálculo #' + (historico.length - i) + ' — ' + label + '</span>'
-                    +   '<span class="hist-item-time">' + h.hora + '</span>'
+                    +   '<span class="hist-item-time">' + dataCalculo(h.data) + '</span>'
                     + '</div>'
                     + '<div class="hist-item-inputs">'
                     +   '<span class="hist-inp">Vol. Silqual: <span>' + fmt(h.inputs.vS) + ' ml</span></span>'
