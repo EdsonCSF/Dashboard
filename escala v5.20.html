@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de Escala v5.20 - Gráfico de Rosca</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Controle de Escala v5.21 - Gráfico de Rosca</title>
+    
     <style>
         :root {
             --cor-folga-bg: #f8d7da; /* Vermelho claro */
@@ -342,6 +343,20 @@
 
     </style>
     <link rel="stylesheet" href="escala-visual.css">
+    <style>
+.aviso{background:#e7f4ff;color:#154777;padding:12px 15px;border-radius:12px;margin:10px 0;font:14px/1.5 system-ui}
+.par{display:flex;gap:2px;margin:0 auto 4px;max-width:58px;width:100%;justify-content:center}
+.par b{flex:1;text-align:center;border-radius:4px;font:bold 12px/19px system-ui}
+#ano{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,234px),1fr));gap:12px;margin:12px 0}
+.mini{border:1px solid #cbdff1;border-radius:10px;padding:8px;background:white;text-align:center}
+.mini button{width:100%;background:#e2f1ff;color:#075499;border:0;font-weight:bold;padding:6px;text-transform:capitalize;cursor:pointer}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font:12px/19px system-ui}
+.dias .par{gap:1px}.dias b{font-size:10px;line-height:15px}
+#anoResumo{margin:10px 0;color:#125586;font-weight:bold;cursor:pointer}
+#anoResumo summary{padding:8px 0}
+#calendar-grid .calendar-day{min-width:0}
+#calendar-grid .day-entries{width:100%}
+</style>
 </head>
 <body>
 
@@ -368,19 +383,19 @@
             <h2>Backup dos dados</h2>
             <div class="backup-section">
                 <button id="save-backup-btn" aria-label="Salvar backup dos dados">Salvar Backup (JSON)</button>
+                <button hidden id="reserva" type="button">Baixar cópia anterior à atualização</button>
                 <button id="load-backup-btn" aria-label="Carregar backup dos dados">Restaurar Backup (JSON)</button>
                 <input type="file" id="backup-file-input" accept=".json" style="display: none;">
             </div>
             <div style="text-align: center; margin-top: 10px; font-size: 0.8em; color: #666;">
-                Use o backup para salvar e restaurar seus dados de funcionários e escalas.
-            </div>
+                Seus dados ficam neste navegador. Salve um backup antes de trocar de dispositivo ou limpar os dados de navegação.</div>
     </section>
 
     <section class="scale-panel section" id="panel-teams" role="tabpanel" aria-labelledby="tab-teams" hidden>
-            <h2>Turmas</h2>
+            <h2>Turmas</h2><p class="aviso">As sete turmas de 2027 já estão cadastradas. Use o formulário abaixo somente para acrescentar turmas antigas no ciclo 6×2.</p>
             <form id="form-turma" class="form-grid">
                 <label>Nome da turma<input type="text" id="turma-nome" placeholder="Nome da Turma (ex: T1)" required aria-label="Nome da turma"></label>
-                <label>Primeira folga em janeiro<input type="number" id="turma-inicio-folga" placeholder="1º Dia de Folga em Janeiro (1-31)" min="1" max="31" required aria-label="Primeiro dia de folga da turma"></label>
+                <label>Primeira folga em janeiro de 2024<input type="number" id="turma-inicio-folga" placeholder="Regra (1-31)" min="1" max="31" required aria-label="Primeiro dia de folga da turma"></label>
             </form>
             <button id="btn-add-turma" class="btn-add" style="margin-top: 10px;" aria-label="Adicionar nova turma">Adicionar Turma</button>
             <div id="lista-turmas-container" style="margin-top: 15px;"></div>
@@ -389,7 +404,7 @@
     <section class="scale-panel section" id="panel-employees" role="tabpanel" aria-labelledby="tab-employees" hidden>
         <h2>Funcionários</h2>
         <div class="scale-block">
-            <h3>Adicionar funcionário</h3>
+            <h3>Adicionar funcionário</h3><p class="aviso" id="progresso"></p>
             <form id="form-funcionario" class="form-grid">
                 <label>Nome completo<input type="text" id="func-nome" placeholder="Nome do Funcionário" required aria-label="Nome do funcionário"></label>
                 <label>DRT (opcional)<input type="text" id="func-drt" placeholder="DRT (Opcional)" aria-label="DRT do funcionário"></label>
@@ -426,7 +441,9 @@
                 <button type="button" id="next-month-btn" class="calendar-nav-btn" aria-label="Próximo mês">›</button>
             </div>
         </div>
-        <div class="legend">
+        <div class="aviso" id="nota"></div>
+<details id="anoResumo"><summary>Ver escala anual de 2027</summary><div id="ano"></div></details>
+<div class="legend">
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-trabalho-bg);"></span>Trabalho (T)</span>
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-folga-bg);"></span>Folga (F)</span>
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-ferias-bg);"></span>Férias (FE)</span>
@@ -443,7 +460,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.20 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.21 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -459,7 +476,7 @@
                     <option value="P">Padrão da Turma (P)</option>
                 </select>
                 <p style="font-size: 0.8em; color: #666; margin-top: -5px; margin-bottom: 10px;">
-                    "Padrão da Turma" remove a exceção e retorna ao status normal da escala 6x2.
+                    "Padrão da Turma" remove a exceção e retorna ao status normal da turma.
                 </p>
                 
                 <div id="exception-date-fields">
@@ -504,8 +521,9 @@
                     <option value="Lider">Líder</option>
                 </select>
                 
-                <label for="edit-func-turma">Turma:</label>
+                <label for="edit-func-turma">Turma</label>
                 <select id="edit-func-turma" required aria-label="Turma do funcionário"></select>
+                <small id="mudanca" style="display:block;color:#154777;margin:5px 0 10px"></small>
 
                 <label for="edit-func-mes-ferias">Mês de Férias Programadas:</label>
                 <select id="edit-func-mes-ferias" aria-label="Mês de férias programadas do funcionário">
@@ -602,20 +620,23 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // --- FUNÇÕES DE DADOS ---
-    function carregarDadosLocais() {
+    const chaves=['turmas_v5_8','funcionarios_v5_8','escala_v5_8'];
+    const lerOriginais=()=>chaves.map(k=>localStorage.getItem(k));
+    let originais;
+    const reserva='escala_antes_v521';
+    function carregarDadosLocais(){
         try {
-            // A chave foi alterada para refletir a nova lógica de escala base
-            turmas = JSON.parse(localStorage.getItem('turmas_v5_8')) || []; 
-            // Remover propriedade 'capacidade' de turmas ao carregar dados antigos para evitar inconsistências
-            turmas.forEach(turma => delete turma.capacidade);
-
-            funcionarios = JSON.parse(localStorage.getItem('funcionarios_v5_8')) || [];
-            escala = JSON.parse(localStorage.getItem('escala_v5_8')) || {};
-            console.log('Dados carregados - turmas:', turmas, 'funcionarios:', funcionarios, 'escala:', escala);
-        } catch (e) {
-            console.error('Erro ao carregar dados do localStorage:', e);
-            alert('Erro ao carregar dados salvos. Dados podem estar corrompidos e foram reiniciados.');
-            turmas = []; funcionarios = []; escala = {};
+            originais=lerOriginais();
+            turmas=JSON.parse(originais[0]??'[]');
+            funcionarios=JSON.parse(originais[1]??'[]');
+            escala=JSON.parse(originais[2]??'{}');
+            if(!Array.isArray(turmas)||!Array.isArray(funcionarios)||!escala||typeof escala!=='object'||Array.isArray(escala))throw Error();
+            document.getElementById('reserva').hidden=!localStorage.getItem(reserva);
+            return true;
+        }catch{
+            document.getElementById('main-container').inert=true;
+            alert('Não foi possível ler a escala. Os dados locais foram preservados. Verifique o acesso ao armazenamento deste navegador.');
+            return false;
         }
     }
 
@@ -632,17 +653,36 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    function salvarDadosLocais() {
-        try {
-            // A chave foi alterada para refletir a nova lógica de escala base
-            localStorage.setItem('turmas_v5_8', JSON.stringify(turmas)); 
-            localStorage.setItem('funcionarios_v5_8', JSON.stringify(funcionarios));
-            localStorage.setItem('escala_v5_8', JSON.stringify(escala));
-            verificarTamanhoLocalStorage();
-        } catch (e) {
-            console.error('Erro ao salvar dados no localStorage:', e);
-            alert('Erro ao salvar dados. O armazenamento pode estar cheio.');
+    function salvarDadosLocais(){
+        const gravados=[];
+        try{
+            if(lerOriginais().some((s,i)=>s!==originais[i])){
+                alert('Outra aba alterou a escala. A página será recarregada para preservar essas alterações. Repita a edição.');
+                location.reload();
+                return false;
+            }
+            if(originais.some(Boolean)&&!localStorage.getItem(reserva)&&!JSON.parse(originais[0]||'[]').some(t=>t.rota2027)){
+                localStorage.setItem(reserva,JSON.stringify({turmas:JSON.parse(originais[0]||'[]'),funcionarios:JSON.parse(originais[1]||'[]'),escala:JSON.parse(originais[2]||'{}')}));
+                document.getElementById('reserva').hidden=false;
+            }
+            const novos=[turmas,funcionarios,escala].map(x=>JSON.stringify(x));
+            novos.forEach((valor,i)=>{
+                if(valor===originais[i])return;
+                localStorage.setItem(chaves[i],valor);
+                gravados.push(i);
+            });
+            originais=novos;
+        }catch{
+            for(const i of gravados.reverse()){
+                if(originais[i]===null)localStorage.removeItem(chaves[i]);
+                else localStorage.setItem(chaves[i],originais[i]);
+            }
+            alert('Não foi possível salvar. Verifique o espaço disponível e exporte um backup. A página será recarregada.');
+            location.reload();
+            return false;
         }
+        verificarTamanhoLocalStorage();
+        return true;
     }
 
     function diasNoMes(ano, mes) {
@@ -658,95 +698,60 @@ document.addEventListener('DOMContentLoaded', function() {
             return escala[chaveExcecao]; // Retorna a exceção se existir
         }
         
-        const turmaDoFunc = turmas.find(t => t.nome === func.turma);
-        if (!turmaDoFunc) {
-            return 'T'; // Se não tiver turma, assume trabalho padrão
-        }
 
-        // --- Lógica de cálculo da escala 6x2 consistente ao longo do ano ---
-        // Ano base para o início do ciclo 6x2.
-        // O ciclo da turma começa no dia 'inicioFolga' de Janeiro do ano base (2024 fixo).
-        // Isso garante que a escala seja contínua anualmente, independente dos dias de cada mês.
-        const anoBaseCiclo = 2024; // Definido como 2024, conforme solicitado
-        const dataReferenciaCiclo = new Date(anoBaseCiclo, 0, turmaDoFunc.inicioFolga); // Mês 0 é Janeiro
-
-        // Calcular a diferença total de dias entre a data alvo e a data de referência do ciclo
-        // É importante que dataAlvo e dataReferenciaCiclo sejam no mesmo fuso horário ou ajustadas para UTC
-        // para evitar problemas com Daylight Saving Time. Usar 'T12:00:00' para normalizar.
-        const dataAlvoNormalizada = new Date(data.getFullYear(), data.getMonth(), data.getDate(), 12, 0, 0);
-        const dataReferenciaNormalizada = new Date(dataReferenciaCiclo.getFullYear(), dataReferenciaCiclo.getMonth(), dataReferenciaCiclo.getDate(), 12, 0, 0);
-
-        const diffTime = dataAlvoNormalizada.getTime() - dataReferenciaNormalizada.getTime();
-        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)); 
-        
-        const cicloTotal = 8; // 6 trabalho + 2 folga
-        // Garantir que o resultado do módulo seja sempre positivo
-        const diaNoCiclo = (diffDays % cicloTotal + cicloTotal) % cicloTotal; 
-
-        // Folga nos dias 0 e 1 do ciclo (0 e 1 dias de diferença em relação à dataReferenciaCiclo)
-        return (diaNoCiclo === 0 || diaNoCiclo === 1) ? 'F' : 'T'; 
+        return getStatusNaEscala(func,data);
     }
-
-    // FUNÇÃO REVISADA: Calcular dias de trabalho e folga para a TURMA
-    // Baseado na escala do PRIMEIRO funcionário da turma (para representar a escala da turma em si)
-    function calcularCapacidadeTurmaParaMes(turma, ano, mes) {
-        let trabalho = 0;
-        let folga = 0;
-        const diasMes = diasNoMes(ano, mes);
-        
-        // Encontra o primeiro funcionário da turma para usar como "modelo" da escala
-        // Isso é para garantir que a capacidade da turma seja baseada na sua escala 6x2
-        // e não nas exceções individuais de cada funcionário.
-        const primeiroFuncDaTurma = funcionarios.find(f => f.turma === turma.nome);
-
-        if (!primeiroFuncDaTurma) {
-            // Se não houver funcionários na turma, a capacidade é 0
-            return { trabalho: 0, folga: 0 };
+    const cores=['','#67bf76','#ef88ac','#65c4e1','#ffdf43','#ffac52','#b69bd7','#fb8073'];
+    function garantirTurmas(){
+        for(let n=1;n<=7;n++){
+            if(turmas.some(t=>t.rota2027===n)) continue;
+            let nome='Turma '+n+' · 2027';
+            while(turmas.some(t=>t.nome.toLowerCase()===nome.toLowerCase())) nome+=' (nova)';
+            turmas.push({nome,rota2027:n});
         }
-
-        for (let i = 1; i <= diasMes; i++) {
-            const dataAtual = new Date(ano, mes, i);
-            // IMPORTANTE: getStatusNaEscala ignora as exceções de 'escala'
-            const statusNaEscalaDaTurma = getStatusNaEscala(primeiroFuncDaTurma, dataAtual);
-
-            if (statusNaEscalaDaTurma === 'F') {
-                folga++;
-            } else if (statusNaEscalaDaTurma === 'T') {
-                trabalho++;
-            }
-            // Atestado e Férias não são considerados para a capacidade BASE da turma
-        }
-        return { trabalho, folga };
     }
-
-    // NOVA FUNÇÃO: Obtém o status base de escala 6x2, ignorando exceções em "escala"
-    function getStatusNaEscala(func, dataAlvo) {
-        const data = new Date(dataAlvo.getFullYear(), dataAlvo.getMonth(), dataAlvo.getDate());
-        const turmaDoFunc = turmas.find(t => t.nome === func.turma);
-        
-        if (!turmaDoFunc) {
-            return 'T'; 
-        }
-
-        // --- Lógica de cálculo da escala 6x2 consistente ao longo do ano (mesma de getStatus) ---
-        const anoBaseCiclo = 2024; // Definido como 2024, conforme solicitado
-        const dataReferenciaCiclo = new Date(anoBaseCiclo, 0, turmaDoFunc.inicioFolga); // Mês 0 é Janeiro
-
-        const dataAlvoNormalizada = new Date(data.getFullYear(), data.getMonth(), data.getDate(), 12, 0, 0);
-        const dataReferenciaNormalizada = new Date(dataReferenciaCiclo.getFullYear(), dataReferenciaCiclo.getMonth(), dataReferenciaCiclo.getDate(), 12, 0, 0);
-        
-        const diffTime = dataAlvoNormalizada.getTime() - dataReferenciaNormalizada.getTime();
-        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)); 
-        
-        const cicloTotal = 8; 
-        const diaNoCiclo = (diffDays % cicloTotal + cicloTotal) % cicloTotal; 
-
-        return (diaNoCiclo === 0 || diaNoCiclo === 1) ? 'F' : 'T';
+    function dupla(d){
+        const dias=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2027,0,1))/86400000;
+        // Cada sábado repete a dupla de sexta. A sequência fecha em 49 dias.
+        const passos=dias-Math.floor((dias+6)/7);
+        const n=((passos%7)+7)%7;
+        return n===0?[1,7]:[n,n+1];
     }
-
-
-    // --- RENDERIZAÇÃO ---
+    function faixa(d){
+        const par=dupla(d);
+        return '<span class="par" title="Folga das turmas '+par.join(' e ')+'">'+par.map(n=>'<b style="background:'+cores[n]+';color:#10233c">'+n+'</b>').join('')+'</span>';
+    }
+    function turmaEm(f,d){
+        return d.getFullYear()<2027 && f.anterior521 ? f.anterior521 : f.turma;
+    }
+    function getStatusNaEscala(f,d){
+        const t=turmas.find(t=>t.nome===turmaEm(f,d));
+        if(!t)return 'T';
+        if(t.rota2027)return dupla(d).includes(t.rota2027)?'F':'T';
+        const dias=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2024,0,t.inicioFolga))/86400000;
+        return ((dias%8)+8)%8<2?'F':'T';
+    }
+    function calcularCapacidadeTurmaParaMes(t,ano,mes){
+        let folga=0;
+        const total=diasNoMes(ano,mes);
+        for(let i=1;i<=total;i++)if(getStatusNaEscala({turma:t.nome},new Date(ano,mes,i))==='F')folga++;
+        return {folga,trabalho:total-folga};
+    }
+    for(let m=0;m<12;m++){
+        const box=document.createElement('div');
+        box.className='mini';
+        let html='<button>'+new Date(2027,m,1).toLocaleString('pt-BR',{month:'long'})+'</button><div class="dias">';
+        for(const a of 'DSTQQSS')html+='<strong>'+a+'</strong>';
+        html+='<span></span>'.repeat(new Date(2027,m,1).getDay());
+        for(let i=1;i<=diasNoMes(2027,m);i++)html+='<div>'+i+faixa(new Date(2027,m,i))+'</div>';
+        box.innerHTML=html+'</div>';
+        box.querySelector('button').onclick=()=>{exibirMes(new Date(2027,m,1));document.getElementById('anoResumo').open=false};
+        document.getElementById('ano').append(box);
+    }
     function renderizarTudo() {
+        garantirTurmas();
+        const qtd=funcionarios.filter(f=>turmas.some(t=>t.rota2027&&t.nome===f.turma)).length;
+        document.getElementById('progresso').textContent=qtd+' de '+funcionarios.length+' nas novas turmas. Para transferir, toque em Editar e selecione a turma de 2027. A mudança vale desde 01/01/2027 e mantém as exceções individuais.';
         renderizarTabelaTurmas();
         renderizarSelectTurmas();
         renderizarTabelaFuncionarios();
@@ -761,9 +766,13 @@ document.addEventListener('DOMContentLoaded', function() {
             listaTurmasContainer.innerHTML = '<p>Nenhuma turma cadastrada.</p>';
             return;
         }
-        let tableHtml = `<table><thead><tr><th>Nome da Turma</th><th>1º Dia de Folga em Janeiro</th><th>Ação</th></tr></thead><tbody>`;
+        let tableHtml = `<table><thead><tr><th>Nome da Turma</th><th>Regra</th><th>Ação</th></tr></thead><tbody>`;
         turmas.forEach((turma, index) => {
-            tableHtml += `<tr><td>${turma.nome}</td><td>${turma.inicioFolga}</td><td><button class="btn-delete" data-index="${index}" data-tipo="turma" aria-label="Excluir turma ${turma.nome}">Excluir</button></td></tr>`;
+            if(turma.rota2027){
+                tableHtml+='<tr><td><b style="background:'+cores[turma.rota2027]+';padding:3px 6px;border-radius:5px;color:#10233c">'+turma.rota2027+'</b> '+turma.nome+'</td><td>Rodízio 2027</td><td>'+funcionarios.filter(f=>f.turma===turma.nome).length+' pessoas</td></tr>';
+                return;
+            }
+            tableHtml += `<tr><td>${turma.nome}</td><td>6×2 · ${turma.inicioFolga}/01/2024</td><td><button class="btn-delete" data-index="${index}" data-tipo="turma" aria-label="Excluir turma ${turma.nome}">Excluir</button></td></tr>`;
         });
         tableHtml += '</tbody></table>';
         listaTurmasContainer.innerHTML = tableHtml;
@@ -814,7 +823,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const mes = dataNavegacao.getMonth();
         document.getElementById('calendar-month-year').textContent = `${dataNavegacao.toLocaleString('pt-BR', { month: 'long' })} de ${ano}`;
         
-        const primeiroDiaDoMes = new Date(ano, mes, 1);
+        document.getElementById('nota').textContent=ano<2027
+            ? 'Até dezembro de 2026, os operadores transferidos seguem a turma anterior. Você já pode escolher a nova turma em Funcionários → Editar.'
+            : (ano>2027?'Projeção do rodízio de 2027. ':'')+'Os números indicam as turmas de folga. Os nomes seguem a escala de cada pessoa e suas exceções.';
+                const primeiroDiaDoMes = new Date(ano, mes, 1);
         const dataInicioGrid = new Date(primeiroDiaDoMes);
         dataInicioGrid.setDate(dataInicioGrid.getDate() - primeiroDiaDoMes.getDay()); 
 
@@ -833,7 +845,7 @@ document.addEventListener('DOMContentLoaded', function() {
         for (let i = 0; i < 42; i++) {
             const diaAtual = new Date(dataInicioGrid);
             diaAtual.setDate(diaAtual.getDate() + i);
-            const dateString = diaAtual.toISOString().split('T')[0];
+            const dateString = formatarDataParaInput(diaAtual);
             const dayOfWeek = diaAtual.getDay(); 
 
             const dayCell = document.createElement('div');
@@ -857,7 +869,7 @@ document.addEventListener('DOMContentLoaded', function() {
             let entriesHtml = '';
             
             if (funcionarios.length === 0) {
-                entriesHtml = '<div class="day-entry default-status">Adicione funcionários</div>';
+                entriesHtml = '';
             } else {
                 const dayEntries = []; 
                 const ausentes = funcionarios.filter(func => {
@@ -898,7 +910,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
             
-            dayCell.innerHTML = `<div class="day-number">${diaAtual.getDate()}</div><div class="day-entries">${entriesHtml}</div>`;
+            dayCell.innerHTML = `<div class="day-number">${diaAtual.getDate()}</div>${ano>=2027 && diaAtual.getMonth()===mes?faixa(diaAtual):""}<div class="day-entries">${entriesHtml}</div>`;
             calendarGrid.appendChild(dayCell);
         }
         console.log('Calendário renderizado para', dataNavegacao.toLocaleString('pt-BR', { month: 'long', year: 'numeric' }));
@@ -945,7 +957,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 nome: func.nome,
                 cargo: func.cargo,
                 drt: func.drt || '-',
-                turma: func.turma,
+                turma: turmaEm(func,data),
                 status: statusHoje,
                 diasTrabalhoMes: diasTrabalhoMes,
                 diasAusenciaMes: diasAusenciaMes 
@@ -1099,21 +1111,27 @@ document.addEventListener('DOMContentLoaded', function() {
                 escala[chave] = tipo; 
             }
         }
-        salvarDadosLocais();
+        if(!salvarDadosLocais())return;
         renderizarTudo(); // Re-renderiza tudo, incluindo o calendário
     }
 
     // --- FUNÇÕES DO NOVO MODAL DE EDIÇÃO DE FUNCIONÁRIO ---
     function abrirEditEmployeeModal(funcId) {
-        const func = funcionarios.find(f => f.id === funcId);
+        const func = funcionarios.find(f => String(f.id) === String(funcId));
         if (!func) {
             alert('Funcionário não encontrado.');
             return;
         }
 
+        editFuncTurma.onchange=()=>{
+            const nova=turmas.find(t=>t.nome===editFuncTurma.value);
+            document.getElementById('mudanca').textContent=nova?.rota2027
+                ? ('Rodízio a partir de 01/01/2027. '+(func.anterior521 || !turmas.find(t=>t.nome===func.turma)?.rota2027?'Até 31/12/2026 permanece '+(func.anterior521||func.turma)+'.':''))
+                : 'Escala antiga 6×2. Escolha uma turma de 2027 para transferir este operador.';
+        };
         editFuncId.value = func.id;
         editFuncNome.value = func.nome;
-        editFuncDrt.value = func.drt;
+        editFuncDrt.value = func.drt || '';
         editFuncCargo.value = func.cargo;
         editFuncMesFerias.value = func.mesFerias || ''; 
 
@@ -1129,7 +1147,7 @@ document.addEventListener('DOMContentLoaded', function() {
             editFuncTurma.appendChild(option);
         });
 
-        editEmployeeModal.style.display = 'flex';
+        editFuncTurma.onchange(); editEmployeeModal.style.display = 'flex';
     }
 
     // --- FUNÇÕES DO GRÁFICO (GRÁFICO DE ROSCA) ---
@@ -1146,7 +1164,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderizarGraficoCapacidade() {
         destruirGraficosAtivos();
         document.getElementById('capacity-heading').textContent = 'Capacidade · ' + dataNavegacao.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-        capacityChartContainer.innerHTML = '<h3>Proporção de Trabalho vs. Folga (Baseada na Escala 6x2)</h3>';
+        capacityChartContainer.innerHTML = '<h3>Proporção de Trabalho vs. Folga por turma · sem exceções individuais</h3>';
         const ano = dataNavegacao.getFullYear();
         const mes = dataNavegacao.getMonth();
 
@@ -1167,7 +1185,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Criar o wrapper para cada gráfico
             const chartWrapper = document.createElement('div');
             chartWrapper.className = 'turma-chart-wrapper';
-            chartWrapper.innerHTML = `<h4>Turma ${turma.nome}</h4>
+            chartWrapper.innerHTML = `<h4>${turma.nome}</h4>
                                       <div class="chart-canvas-container">
                                           <canvas id="chart-${turma.nome}"></canvas>
                                       </div>
@@ -1244,12 +1262,12 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        if (turmas.find(t => t.nome === nome)) {
+        if (turmas.find(t => t.nome.toUpperCase() === nome)) {
             alert('Já existe uma turma com este nome.');
             return;
         }
         turmas.push({ nome, inicioFolga }); 
-        salvarDadosLocais();
+        if(!salvarDadosLocais())return;
         renderizarTudo();
         document.getElementById('form-turma').reset();
     });
@@ -1274,7 +1292,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mesFerias: selectFuncMesFerias.value || '' 
         };
         funcionarios.push(novoFunc);
-        salvarDadosLocais();
+        if(!salvarDadosLocais())return;
         renderizarTudo();
         document.getElementById('form-funcionario').reset();
     });
@@ -1285,7 +1303,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const tipo = e.target.dataset.tipo;
             if (tipo === 'turma') {
                 const nomeTurma = turmas[index].nome;
-                if (funcionarios.some(f => f.turma === nomeTurma)) {
+                if (funcionarios.some(f => f.turma === nomeTurma || f.anterior521 === nomeTurma)) {
                     alert(`Não é possível excluir a turma ${nomeTurma} pois existem funcionários associados a ela. Exclua os funcionários primeiro.`);
                     return;
                 }
@@ -1303,7 +1321,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     funcionarios.splice(index, 1);
                 }
             }
-            salvarDadosLocais();
+            if(!salvarDadosLocais())return;
             renderizarTudo();
         }
         if (e.target.matches('.btn-cancel')) {
@@ -1319,7 +1337,7 @@ document.addEventListener('DOMContentLoaded', function() {
     editEmployeeForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const funcId = parseInt(editFuncId.value);
-        const funcIndex = funcionarios.findIndex(f => f.id === funcId);
+        const funcIndex = funcionarios.findIndex(f => String(f.id) === String(funcId));
 
         if (funcIndex === -1) {
             alert('Erro: Funcionário não encontrado para edição.');
@@ -1327,10 +1345,15 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
+        if(!editFuncTurma.value || !editFuncNome.value.trim())return;
         funcionarios[funcIndex].nome = editFuncNome.value.trim();
         funcionarios[funcIndex].drt = editFuncDrt.value.trim();
         funcionarios[funcIndex].cargo = editFuncCargo.value;
-        funcionarios[funcIndex].turma = editFuncTurma.value;
+        const alvo=funcionarios[funcIndex];
+        if(turmas.some(t=>t.nome===editFuncTurma.value&&t.rota2027)){
+            if(!turmas.some(t=>t.nome===alvo.turma&&t.rota2027))alvo.anterior521=alvo.turma;
+        }else delete alvo.anterior521;
+        alvo.turma = editFuncTurma.value;
         funcionarios[funcIndex].mesFerias = editFuncMesFerias.value || ''; 
 
         // Repopulate and select the current turma for edit
@@ -1345,9 +1368,10 @@ document.addEventListener('DOMContentLoaded', function() {
             editFuncTurma.appendChild(option);
         });
 
-        salvarDadosLocais();
+        if(!salvarDadosLocais())return;
         renderizarTudo();
         editEmployeeModal.style.display = 'none';
+        showSuccessMessage("Cadastro atualizado");
     });
 
 
@@ -1466,9 +1490,16 @@ document.addEventListener('DOMContentLoaded', function() {
         exceptionModal.style.display = 'none';
     });
 
+    document.getElementById('reserva').onclick=()=>{
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([localStorage.getItem(reserva)],{type:'application/json'}));
+        a.download='escala_antes_v521.json';
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    };
     saveBackupBtn.addEventListener('click', function() {
         const data = {
-            turmas: turmas,
+            versao:521, turmas: turmas,
             funcionarios: funcionarios,
             escala: escala
         };
@@ -1476,7 +1507,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const now = new Date();
-        const filename = `escala_backup_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
+        const filename = `escala_backup_521_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
         a.download = filename;
         a.click();
         URL.revokeObjectURL(a.href);
@@ -1493,14 +1524,17 @@ document.addEventListener('DOMContentLoaded', function() {
         reader.onload = function(event) {
             try {
                 const loadedData = JSON.parse(event.target.result);
-                if (loadedData.turmas && loadedData.funcionarios && loadedData.escala) {
-                    if (confirm('Carregar este backup irá sobrescrever seus dados atuais. Tem certeza?')) {
+                if (Array.isArray(loadedData.turmas) && Array.isArray(loadedData.funcionarios) && loadedData.escala && typeof loadedData.escala==='object' && !Array.isArray(loadedData.escala)
+                    && !/[<>"]/.test(JSON.stringify(loadedData).replace(/"/g,'')) && !JSON.stringify(loadedData).includes(String.fromCharCode(92,34))
+                    && loadedData.turmas.every(t=>typeof t.nome==='string'&&(t.rota2027?Number.isInteger(t.rota2027)&&t.rota2027>=1&&t.rota2027<=7:t.inicioFolga>=1&&t.inicioFolga<=31))
+                    && loadedData.funcionarios.every(f=>typeof f.nome==='string'&&loadedData.turmas.some(t=>t.nome===f.turma))) {
+                    if (confirm('Substituir os dados atuais deste navegador pelo backup selecionado?')) {
                         // Ao carregar, garantir que a propriedade 'capacidade' seja removida se presente
                         loadedData.turmas.forEach(t => delete t.capacidade); 
                         turmas = loadedData.turmas;
                         funcionarios = loadedData.funcionarios;
-                        escala = loadedData.escala;
-                        salvarDadosLocais(); 
+                        escala = loadedData.escala; garantirTurmas();
+                        if(!salvarDadosLocais())return; 
                         renderizarTudo();
                         showSuccessMessage('Backup carregado com sucesso!');
                     }
@@ -1517,7 +1551,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // --- INICIALIZAÇÃO ---
-    carregarDadosLocais();
+    if(!carregarDadosLocais())return;
     renderizarTudo();
 });
 </script>
