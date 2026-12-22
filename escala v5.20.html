@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Controle de Escala v5.21 - Gráfico de Rosca</title>
+    <title>Escala de Folgas v5.25</title>
     
     <style>
         :root {
@@ -439,6 +439,9 @@
 .resumo-semana strong{display:block;font-size:.84rem;color:inherit}
 .resumo-semana a{color:#fff;text-underline-offset:2px;display:inline-block;padding:5px 0}
 #day-details-container{scroll-margin-top:8px}
+.selo-turma{display:inline-block;padding:.26em .54em;border-radius:6px;font:750 .83rem/1.1 system-ui;white-space:nowrap;background:var(--selo-cor);color:#10233c;border:1px solid #10233c40}
+.selo-turma.antiga{white-space:normal;background:#e7eef5;color:#253b50}
+@media(max-width:480px){.selo-turma{font-size:.74rem;padding:.24em .42em}}
 </style>
     <style>
 .aviso{background:#e7f4ff;color:#154777;padding:12px 15px;border-radius:12px;margin:10px 0;font:14px/1.5 system-ui}
@@ -579,7 +582,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.24 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.25 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -822,6 +825,12 @@ document.addEventListener('DOMContentLoaded', function() {
         return getStatusNaEscala(func,data);
     }
     const cores=['','#67bf76','#ef88ac','#65c4e1','#ffdf43','#ffac52','#b69bd7','#fb8073'];
+    function seloTurma(nome,turma=turmas.find(t=>t.nome===nome)){
+        const seguro = String(nome ?? "Sem turma").replace(/[&<>"\']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"})[ch]);
+        const n = turma?.rota2027;
+        if(!Number.isInteger(n) || n<1 || n>7)return `<span class="selo-turma antiga">${seguro}</span>`;
+        return `<span class="selo-turma" style="--selo-cor:${cores[n]}" title="${seguro}">Turma ${n}</span>`;
+    }
     function garantirTurmas(){
         for(let n=1;n<=7;n++){
             if(turmas.some(t=>t.rota2027===n)) continue;
@@ -878,10 +887,10 @@ document.addEventListener('DOMContentLoaded', function() {
         let tableHtml = `<table><thead><tr><th>Nome da Turma</th><th>Regra</th><th>Ação</th></tr></thead><tbody>`;
         turmas.forEach((turma, index) => {
             if(turma.rota2027){
-                tableHtml+='<tr><td><b style="background:'+cores[turma.rota2027]+';padding:3px 6px;border-radius:5px;color:#10233c">'+turma.rota2027+'</b> '+turma.nome+'</td><td>Rodízio 2027</td><td>'+funcionarios.filter(f=>f.turma===turma.nome).length+' pessoas</td></tr>';
+                tableHtml+='<tr><td>'+seloTurma(turma.nome,turma)+'</td><td>Rodízio 2027</td><td>'+funcionarios.filter(f=>f.turma===turma.nome).length+' pessoas</td></tr>';
                 return;
             }
-            tableHtml += `<tr><td>${turma.nome}</td><td>6×2 · ${turma.inicioFolga}/01/2024</td><td><button class="btn-delete" data-index="${index}" data-tipo="turma" aria-label="Excluir turma ${turma.nome}">Excluir</button></td></tr>`;
+            tableHtml += `<tr><td>${seloTurma(turma.nome,turma)}</td><td>6×2 · ${turma.inicioFolga}/01/2024</td><td><button class="btn-delete" data-index="${index}" data-tipo="turma" aria-label="Excluir turma ${turma.nome}">Excluir</button></td></tr>`;
         });
         tableHtml += '</tbody></table>';
         listaTurmasContainer.innerHTML = tableHtml;
@@ -914,7 +923,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td>${func.nome}</td>
                 <td>${func.drt || '-'}</td>
                 <td>${func.cargo}</td>
-                <td>${func.turma}</td>
+                <td>${seloTurma(func.turma)}</td>
                 <td>${func.mesFerias || '-'}</td>
                 <td>
                     <button class="btn-edit" data-func-id="${func.id}" aria-label="Editar funcionário ${func.nome}">Editar</button>
@@ -1138,7 +1147,7 @@ document.addEventListener('DOMContentLoaded', function() {
             tableHtml += `<tr class="details-row ${rowClass.trim()}">
                 <td>${item.nome}</td>
                 <td>${cargoDisplay}</td>
-                <td>${item.turma}</td>
+                <td>${seloTurma(item.turma)}</td>
                 <td>${item.drt}</td>
                 <td>${item.diasTrabalhoMes}</td>
                 <td>${item.diasAusenciaMes}</td>
