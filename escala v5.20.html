@@ -343,6 +343,103 @@
 
     </style>
     <link rel="stylesheet" href="escala-visual.css">
+    <style>.consulta-menu,.consulta-turmas{display:flex;flex-wrap:wrap;gap:7px}
+.consulta-menu{margin-bottom:13px}
+.consulta-menu button,.consulta-turmas button,.consulta-top button{font:600 .9rem system-ui;min-height:42px;padding:7px 12px;border:1px solid #a5bdd7;border-radius:9px;background:#fff;color:#163a61;cursor:pointer}
+.consulta-menu [aria-pressed=true],.consulta-top [aria-pressed=true]{background:#1264ae;color:white;border-color:#1264ae}
+.consulta-turmas button[aria-pressed=true]{background:var(--turma);border-color:#314d6c;color:#10233c}
+.consulta-turmas button[aria-pressed=false]{box-shadow:inset 0 -3px var(--turma)}
+.consulta-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.consulta-top button:disabled{opacity:.36;cursor:default}
+.consulta-top h2{font-size:clamp(1rem,4vw,1.5rem);margin:0;text-align:center;text-transform:capitalize}
+.consulta-filtros{padding:10px 12px;border:1px solid #cbdff1;border-radius:12px;background:#eff7ff;color:#163a61;margin-bottom:12px}
+.consulta-filtros .consulta-top{margin-bottom:7px}
+.consulta-filtros small{display:block;margin-top:8px}
+#folgas-resumo,.consulta-nota,#folgas-detalhe{margin:9px 0;font-size:.88rem;line-height:1.45;color:#244562}
+#folgas-detalhe{padding:8px 10px;background:#eff7ff;border-radius:8px;font-weight:600}
+.consulta-calendarios{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.consulta-calendarios.anual{grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr))}
+.consulta-mes{background:white;border:1px solid #cbdff1;border-radius:10px;padding:7px}
+.consulta-mes h3,.consulta-mes .abrir-mes{width:100%;font:700 .95rem system-ui;text-transform:capitalize;text-align:center;background:#e2f1ff;color:#164a7d;border:0;border-radius:6px;padding:7px;margin:0 0 5px}
+.consulta-mes .abrir-mes{min-height:36px;cursor:pointer}
+.consulta-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.consulta-grade strong{padding:4px 0;font:600 .75rem system-ui;color:#315576}
+.consulta-dia{font:600 .86rem system-ui;min-width:0;min-height:46px;display:grid;align-content:start;justify-items:center;gap:2px;padding:4px 1px;border:1px solid #d3e2ef;border-radius:6px;color:#173858;background:#f4f8fc;cursor:pointer}
+.consulta-dia.tem-folga{background:#e1f1ff;border-color:#9ac9ef}
+.consulta-dia .par{margin:0;width:min(100%,54px)}
+.consulta-dia .par b{font-size:.72rem;line-height:17px;max-width:22px}
+.anual .consulta-dia{min-height:38px;font-size:.74rem}
+.anual .consulta-dia .par b{font-size:.63rem;line-height:13px}
+.consulta-menu button:focus-visible,.consulta-filtros button:focus-visible,.consulta-dia:focus-visible,.consulta-top button:focus-visible,.abrir-mes:focus-visible{outline:2px solid #0b5d95;outline-offset:2px}
+/* A folha antiga dá largura de 100% e margem a todo button. Restrinja aos controles existentes. */
+#calendar-view-container .consulta-menu{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:3px;padding:3px;margin:0 0 7px;background:#e6f0fa;border:1px solid #cbddeb;border-radius:10px}
+#calendar-view-container .consulta-menu button,#calendar-view-container .consulta-turmas button,#folgas-nav button{width:auto;min-width:0;margin:0;min-height:36px;padding:4px;line-height:1}
+#calendar-view-container .consulta-menu button{font-size:.85rem;border:0;border-radius:7px;background:transparent;white-space:nowrap}
+#calendar-view-container .consulta-menu button[aria-pressed=true]{background:#1264ae;color:white}
+#consulta-folgas .consulta-turmas{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(7,minmax(0,1fr));gap:4px;margin:0 0 7px}
+#consulta-folgas .consulta-turmas button{font-size:.81rem;border-radius:7px;min-height:37px}
+#consulta-folgas .consulta-turmas button:first-child[aria-pressed=true]{background:#1264ae;color:white}
+#folgas-nav{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:4px;margin-bottom:5px}
+#folgas-titulo{grid-column:2;text-transform:none;font-size:clamp(.96rem,4.3vw,1.25rem);color:#173858}
+#folgas-nav button{font-size:1.3rem;min-height:35px}
+#folgas-nav.anual{grid-template-columns:1fr}
+#folgas-nav.anual h2{grid-column:1;text-align:left}
+#folgas-resumo{margin:3px 0 5px;font-size:.75rem}
+.consulta-dia{margin:0;min-height:43px;align-content:center}
+.consulta-dia .consulta-numero{display:grid;place-items:center;min-width:19px;min-height:19px}
+.consulta-dia[aria-current=date] .consulta-numero,.calendar .calendar-day.is-today .day-number{
+  border-radius:6px;color:#312200;background:#ffd469;box-shadow:inset 0 0 0 1px #885200;font-weight:800
+}
+.calendar .calendar-day.is-today{background:#fff5d7;box-shadow:inset 0 0 0 2px #c7891e}
+.consulta-dia[aria-pressed=true],.calendar .calendar-day.is-selected{
+  background:#deefff;color:#0a315b;box-shadow:inset 0 0 0 2px #1264ae;outline:none
+}
+.consulta-dia:focus-visible,.calendar .calendar-day.is-selected:focus-visible{outline:2px dashed #12294a;outline-offset:-4px}
+.consulta-marca{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:5px 0;color:#315576;font:.73rem system-ui}
+.consulta-marca span{display:inline-flex;align-items:center;gap:4px}
+.consulta-marca i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.marca-hoje i{background:#ffd469;border:1px solid #885200}
+.marca-selecao i{background:#deefff;border:2px solid #1264ae}
+.folgas-detalhe{grid-column:1/-1;text-align:left;background:#eaf5ff;color:#123a66;border:1px solid #a9ceef;border-left:4px solid #1264ae;padding:6px 8px;border-radius:6px;font:.8rem/1.35 system-ui}
+.folgas-detalhe strong{font-weight:800;font-size:inherit;padding:0;color:inherit;display:block}
+#day-details-container .dia-selecionado-titulo{text-align:left;color:#133f6d;font:650 .95rem/1.35 system-ui;padding:9px 11px;margin:9px 0 5px;background:#eaf5ff;border-left:4px solid #1264ae;border-radius:6px}
+#day-details-container .day-summary{flex-direction:row;flex-wrap:wrap;justify-content:space-around;gap:7px;padding:8px;margin:0 0 8px}
+/* Data em foco: rótulo escrito e faixa preenchida; não depende de reconhecer a cor. */
+.consulta-dia>.consulta-numero,#calendar-grid .calendar-day>.day-number{position:relative}
+.selo-data{display:none}
+#calendar-grid .calendar-day.is-today>.day-number,
+#calendar-grid .calendar-day.is-selected>.day-number,
+#folgas-calendarios .consulta-dia:is([aria-current=date],[aria-pressed=true])>.consulta-numero{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;min-width:0;box-sizing:border-box;gap:1px;padding:3px 0;line-height:1.04;
+  font-weight:850;color-scheme:only light;border-radius:4px;box-shadow:none;background:#07518a;color:#fff;
+  border:1px solid currentColor;min-height:27px;
+}
+#calendar-grid .calendar-day.is-today>.day-number,
+#folgas-calendarios .consulta-dia[aria-current=date]>.consulta-numero{
+  background:#825200;color:#fff;
+}
+#calendar-grid .calendar-day:is(.is-today,.is-selected)>.day-number>.selo-data,
+#folgas-calendarios .consulta-dia:is([aria-current=date],[aria-pressed=true])>.consulta-numero>.selo-data{
+  display:block;font:850 clamp(7px,2.15vw,10px)/1.1 system-ui;letter-spacing:-.045em;white-space:nowrap;
+}
+#calendar-grid .calendar-day.is-selected,
+#folgas-calendarios .consulta-dia[aria-pressed=true]{box-shadow:inset 0 0 0 3px #007cc7}
+#calendar-grid .calendar-day.is-today.is-selected,
+#folgas-calendarios .consulta-dia[aria-current=date][aria-pressed=true]{box-shadow:inset 0 0 0 3px #007cc7}
+#folgas-calendarios .consulta-dia{justify-items:stretch}
+#folgas-calendarios .consulta-dia .par{justify-self:center}
+#folgas-calendarios .consulta-dia .consulta-numero{justify-self:center}
+#folgas-calendarios.anual .consulta-dia .selo-data{font-size:7px}
+#calendar-grid .resumo-semana{
+  grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  padding:7px 9px;background:#103954;color:#fff;gap:6px;min-width:0;
+  border-left:5px solid #81ddff;font:500 .76rem/1.3 system-ui;
+}
+.resumo-semana strong{display:block;font-size:.84rem;color:inherit}
+.resumo-semana a{color:#fff;text-underline-offset:2px;display:inline-block;padding:5px 0}
+#day-details-container{scroll-margin-top:8px}
+</style>
     <style>
 .aviso{background:#e7f4ff;color:#154777;padding:12px 15px;border-radius:12px;margin:10px 0;font:14px/1.5 system-ui}
 .par{display:flex;gap:2px;margin:0 auto 4px;max-width:58px;width:100%;justify-content:center}
@@ -433,6 +530,27 @@
     </section>
 
     <section class="scale-panel" id="calendar-view-container" role="tabpanel" aria-labelledby="tab-calendar">
+<div class="consulta-menu" role="group" aria-label="Tipo de consulta">
+  <button type="button" data-consulta="mes" aria-pressed="true">Mês</button>
+  <button type="button" data-consulta="ano" aria-pressed="false">Ano</button>
+  <button type="button" data-consulta="operadores" aria-pressed="false">Operadores</button>
+</div>
+<section id="consulta-folgas" aria-label="Folgas por turma">
+  <div id="folgas-turmas" class="consulta-turmas" role="group" aria-label="Filtrar turmas">
+    <button type="button" id="folgas-todas" aria-pressed="true">Todas</button>
+  </div>
+  <div id="folgas-nav" class="consulta-top">
+    <button type="button" id="folgas-anterior" aria-label="Mês anterior das turmas">‹</button>
+    <h2 id="folgas-titulo"></h2>
+    <button type="button" id="folgas-proximo" aria-label="Próximo mês das turmas">›</button>
+  </div>
+  <div id="folgas-resumo" aria-live="polite"></div>
+  <div class="consulta-marca" aria-label="Legenda de datas"><span class="marca-hoje"><i aria-hidden="true"></i>Hoje</span><span class="marca-selecao"><i aria-hidden="true"></i>Dia selecionado</span></div>
+  <div id="folgas-calendarios" class="consulta-calendarios"></div>
+  <p class="consulta-nota">Em dezembro de 2026, o novo rodízio começa no dia 16. Folgas previstas por turma, sem exceções individuais. Consulte <b>Operadores</b> para ver os lançamentos do Dashboard.</p>
+</section>
+<div id="calendario-operadores" hidden>
+
         <div class="calendar-header">
             <h2 id="calendar-month-year" aria-live="polite"></h2>
             <div class="month-actions" aria-label="Navegação do calendário">
@@ -442,7 +560,6 @@
             </div>
         </div>
         <div class="aviso" id="nota"></div>
-<details id="anoResumo"><summary>Ver escala anual de 2027</summary><div id="ano"></div></details>
 <div class="legend">
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-trabalho-bg);"></span>Trabalho (T)</span>
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-folga-bg);"></span>Folga (F)</span>
@@ -451,8 +568,10 @@
             <span class="legend-item"><span class="legend-color" style="background-color: var(--cor-lider-bg);"></span>Líder</span>
         </div>
         <button id="edit-mode-btn" class="btn-edit-mode" aria-pressed="false" aria-label="Ativar modo de edição para adicionar férias ou atestado">Adicionar Férias/Atestado</button>
+        <div class="consulta-marca" aria-label="Legenda de datas"><span class="marca-hoje"><i aria-hidden="true"></i>Hoje</span><span class="marca-selecao"><i aria-hidden="true"></i>Dia selecionado</span></div>
         <div class="calendar" id="calendar-grid"></div>
-        <div id="day-details-container"></div>
+        <div id="day-details-container" tabindex="-1"></div>
+        </div>
     </section>
 
     <section class="scale-panel section" id="panel-capacity" role="tabpanel" aria-labelledby="tab-capacity" hidden>
@@ -460,7 +579,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.21 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.24 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -597,6 +716,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let funcionarios = [];
     let escala = {}; // Armazena exceções { "funcId-AAAA-M-D": "status" }
     let dataNavegacao = new Date(); // Mês atual exibido no calendário
+    let diaOperadorSelecionado = null;
     let isEditMode = false;
     let activeCharts = {}; // Objeto para armazenar as instâncias de Chart.js
 
@@ -737,17 +857,6 @@ document.addEventListener('DOMContentLoaded', function() {
         for(let i=1;i<=total;i++)if(getStatusNaEscala({turma:t.nome},new Date(ano,mes,i))==='F')folga++;
         return {folga,trabalho:total-folga};
     }
-    for(let m=0;m<12;m++){
-        const box=document.createElement('div');
-        box.className='mini';
-        let html='<button>'+new Date(2027,m,1).toLocaleString('pt-BR',{month:'long'})+'</button><div class="dias">';
-        for(const a of 'DSTQQSS')html+='<strong>'+a+'</strong>';
-        html+='<span></span>'.repeat(new Date(2027,m,1).getDay());
-        for(let i=1;i<=diasNoMes(2027,m);i++)html+='<div>'+i+faixa(new Date(2027,m,i))+'</div>';
-        box.innerHTML=html+'</div>';
-        box.querySelector('button').onclick=()=>{exibirMes(new Date(2027,m,1));document.getElementById('anoResumo').open=false};
-        document.getElementById('ano').append(box);
-    }
     function renderizarTudo() {
         garantirTurmas();
         const qtd=funcionarios.filter(f=>turmas.some(t=>t.rota2027&&t.nome===f.turma)).length;
@@ -853,6 +962,9 @@ document.addEventListener('DOMContentLoaded', function() {
             dayCell.dataset.date = dateString;
             if (diaAtual.getMonth() === mes) {
                 dayCell.tabIndex = 0;
+                dayCell.setAttribute('role','button');
+                dayCell.setAttribute('aria-pressed',String(dateString===diaOperadorSelecionado));
+                dayCell.classList.toggle('is-selected',dateString===diaOperadorSelecionado);
                 dayCell.setAttribute('aria-label', diaAtual.toLocaleDateString('pt-BR', { dateStyle: 'full' }));
                 if (diaAtual.toDateString() === hoje) {
                     dayCell.classList.add('is-today');
@@ -910,17 +1022,47 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
             
-            dayCell.innerHTML = `<div class="day-number">${diaAtual.getDate()}</div>${ano>=2027 && diaAtual.getMonth()===mes?faixa(diaAtual):""}<div class="day-entries">${entriesHtml}</div>`;
+            dayCell.innerHTML = `<div class="day-number"><span>${diaAtual.getDate()}</span><span class="selo-data" aria-hidden="true"></span></div>${ano>=2027 && diaAtual.getMonth()===mes?faixa(diaAtual):""}<div class="day-entries">${entriesHtml}</div>`;
+            marcarData(dayCell);
             calendarGrid.appendChild(dayCell);
         }
         console.log('Calendário renderizado para', dataNavegacao.toLocaleString('pt-BR', { month: 'long', year: 'numeric' }));
     }
 
+    function marcarData(celula){
+        const selo=celula.querySelector('.selo-data');
+        if(!selo)return;
+        const hoje=celula.getAttribute('aria-current')==='date';
+        const foco=celula.getAttribute('aria-pressed')==='true';
+        selo.textContent=hoje?(foco?'HOJE ✓':'HOJE'):(foco?'EM FOCO':'');
+    }
+
+    function resumoNaSemana(data, texto){
+        calendarGrid.querySelector('.resumo-semana')?.remove();
+        const selecionado=calendarGrid.querySelector('.is-selected');
+        if(!selecionado)return;
+        const dias=[...calendarGrid.querySelectorAll('.calendar-day')];
+        const fimDaSemana=Math.ceil((dias.indexOf(selecionado)+1)/7)*7-1;
+        const resumo=document.createElement('div');
+        resumo.className='resumo-semana';
+        const info=document.createElement('div');
+        info.setAttribute('role','status');
+        const titulo=document.createElement('strong');
+        titulo.textContent='Em foco: '+data.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+        info.append(titulo,document.createTextNode(texto));
+        const link=document.createElement('a');
+        link.href='#day-details-container';link.textContent='Ver detalhes ↓';
+        link.onclick=e=>{e.preventDefault();dayDetailsContainer.scrollIntoView({block:'start'});dayDetailsContainer.focus({preventScroll:true});};
+        resumo.append(info,link);
+        dias[fimDaSemana]?.after(resumo);
+    }
+
     function renderizarDetalhesDoDia(data) {
-        dayDetailsContainer.innerHTML = `<h3>Detalhes para o dia ${data.toLocaleDateString('pt-BR')}</h3>`;
+        dayDetailsContainer.innerHTML = `<h3 class="dia-selecionado-titulo">Dia selecionado · ${data.toLocaleDateString('pt-BR',{dateStyle:'full'})}</h3>`;
         
         if (funcionarios.length === 0) {
             dayDetailsContainer.innerHTML += '<p>Nenhum funcionário cadastrado.</p>';
+            resumoNaSemana(data,'Nenhum operador cadastrado.');
             return;
         }
 
@@ -964,6 +1106,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
 
+        resumoNaSemana(data, `${totalTrabalhando} trabalhando · ${totalAusentes} ausentes`);
         // Adiciona o resumo de capacidade para o dia
         dayDetailsContainer.innerHTML += `
             <div class="day-summary">
@@ -1201,7 +1344,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 chartWrapper.querySelector('.chart-canvas-container').hidden = true;
                 return;
             }
-            const ctx = document.getElementById(`chart-${turma.nome}`).getContext('2d');
+            const canvas = document.getElementById(`chart-${turma.nome}`);
+            if(typeof Chart==='undefined'){canvas.hidden=true;return;}
+            const ctx = canvas.getContext('2d');
 
             // Criar o gráfico de rosca
             activeCharts[turma.nome] = new Chart(ctx, {
@@ -1419,6 +1564,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function exibirMes(data) {
         dataNavegacao = data;
+        diaOperadorSelecionado = null;
         renderizarCalendario();
         dayDetailsContainer.innerHTML = '';
     }
@@ -1449,7 +1595,15 @@ document.addEventListener('DOMContentLoaded', function() {
         const dateString = dayCell.dataset.date;
         const data = new Date(dateString + 'T12:00:00');
 
+        diaOperadorSelecionado=dateString;
+        for(const cell of calendarGrid.querySelectorAll('.calendar-day[aria-pressed]')){
+            const ativa=cell===dayCell;
+            cell.setAttribute('aria-pressed',String(ativa));
+            cell.classList.toggle('is-selected',ativa);
+            marcarData(cell);
+        }
         if (isEditMode) {
+            calendarGrid.querySelector('.resumo-semana')?.remove();
             const entry = e.target.closest('.day-entry');
             let funcIdToPreselect = null;
             if (entry && !entry.classList.contains('default-status')) { 
@@ -1499,7 +1653,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     saveBackupBtn.addEventListener('click', function() {
         const data = {
-            versao:521, turmas: turmas,
+            versao:524, turmas: turmas,
             funcionarios: funcionarios,
             escala: escala
         };
@@ -1507,7 +1661,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const now = new Date();
-        const filename = `escala_backup_521_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
+        const filename = `escala_backup_524_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
         a.download = filename;
         a.click();
         URL.revokeObjectURL(a.href);
@@ -1551,6 +1705,141 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // --- INICIALIZAÇÃO ---
+    // Consulta visual. Não altera a escala dos operadores nem as exceções.
+    const equipes = [1,2,3,4,5,6,7];
+    const transicaoDezembro = [
+        [1],[2],[2],[3],[3],[4],[4],[1],[1],[2],[2],[3],[3],[4],[4],
+        [1,7],[1,2],[2,3],[2,3],[3,4],[4,5],[5,6],[6,7],[1,7],[1,2],
+        [1,2],[2,3],[3,4],[4,5],[5,6],[6,7]
+    ];
+    function folgasDaConsulta(d){
+        if(d.getFullYear()===2026 && d.getMonth()===11)return transicaoDezembro[d.getDate()-1] || [];
+        return d.getFullYear()===2027 ? dupla(d) : [];
+    }
+    const byId = id => document.getElementById(id);
+    const tituloMes = d => d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    const meses = [new Date(2026,11,1), ...Array.from({length:12},(_,m)=>new Date(2027,m,1))];
+    const agoraConsulta = new Date();
+    let indiceMes = agoraConsulta.getFullYear()===2027 ? agoraConsulta.getMonth()+1 : (agoraConsulta.getFullYear()>2027 ? 12 : 0);
+    let modoConsulta = 'mes';
+    let diaConsultaSelecionado = null;
+    let turmasVisiveis = new Set(equipes);
+    const acoesConsulta = [...document.querySelectorAll('[data-consulta]')];
+    const botoesTurmas = equipes.map(n=>{
+        const b=document.createElement('button');
+        b.type='button';
+        b.textContent=n;
+        b.setAttribute('aria-label','Turma '+n);
+        b.style.setProperty('--turma',cores[n]);
+        b.onclick=()=>{
+            if(turmasVisiveis.size===7)turmasVisiveis=new Set([n]);
+            else if(!turmasVisiveis.delete(n))turmasVisiveis.add(n);
+            renderConsulta();
+        };
+        byId('folgas-turmas').append(b);
+        return b;
+    });
+    byId('folgas-todas').onclick=()=>{turmasVisiveis=new Set(equipes);renderConsulta();};
+    byId('folgas-anterior').onclick=()=>{if(indiceMes>0){indiceMes--;renderConsulta();}};
+    byId('folgas-proximo').onclick=()=>{if(indiceMes<12){indiceMes++;renderConsulta();}};
+    acoesConsulta.forEach(b=>b.onclick=()=>mudarConsulta(b.dataset.consulta));
+    function mudarConsulta(modo){
+        modoConsulta=modo;
+        renderConsulta();
+    }
+    function renderConsulta(){
+        const operadores=modoConsulta==='operadores';
+        const anual=modoConsulta==='ano';
+        acoesConsulta.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.consulta===modoConsulta)));
+        byId('calendario-operadores').hidden=!operadores;
+        byId('consulta-folgas').hidden=operadores;
+        if(operadores)return;
+        byId('folgas-todas').setAttribute('aria-pressed',String(turmasVisiveis.size===7));
+        botoesTurmas.forEach((b,i)=>b.setAttribute('aria-pressed',String(turmasVisiveis.has(i+1))));
+        byId('folgas-anterior').disabled=indiceMes===0;
+        byId('folgas-proximo').disabled=indiceMes===12;
+        byId('folgas-anterior').hidden=byId('folgas-proximo').hidden=anual;
+        byId('folgas-titulo').textContent=anual?'Tabela de 2027':tituloMes(meses[indiceMes]);
+        const area=byId('folgas-calendarios');
+        byId('folgas-nav').classList.toggle('anual',anual);
+        area.replaceChildren();
+        area.classList.toggle('anual',anual);
+        const counts=Array(8).fill(0);
+        const listaMeses=anual?meses.slice(1):[meses[indiceMes]];
+        for(const mes of listaMeses){
+            const ano=mes.getFullYear(),m=mes.getMonth();
+            const box=document.createElement('section');
+            box.className='consulta-mes';
+            box.setAttribute('aria-label',tituloMes(mes));
+            if(anual){
+                const b=document.createElement('button');
+                b.type='button'; b.className='abrir-mes'; b.textContent=mes.toLocaleString('pt-BR',{month:'long'});
+                b.setAttribute('aria-label','Abrir '+tituloMes(mes));
+                b.onclick=()=>{indiceMes=m+1;mudarConsulta('mes');acoesConsulta[0].focus();};
+                box.append(b);
+            }
+            const grade=document.createElement('div');
+            grade.className='consulta-grade';
+            for(const s of ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']){
+                const el=document.createElement('strong');el.textContent=s;grade.append(el);
+            }
+            for(let i=0;i<mes.getDay();i++){
+                const vazio=document.createElement('span');vazio.setAttribute('aria-hidden','true');grade.append(vazio);
+            }
+            for(let i=1;i<=diasNoMes(ano,m);i++){
+                const d=new Date(ano,m,i,12);
+                const folgas=folgasDaConsulta(d).filter(n=>turmasVisiveis.has(n));
+                const b=document.createElement('button');b.type='button';b.className='consulta-dia';
+                const diaNumero=document.createElement('span');
+                diaNumero.className='consulta-numero';
+                const numeral=document.createElement('span');numeral.textContent=i;
+                const selo=document.createElement('span');selo.className='selo-data';selo.setAttribute('aria-hidden','true');
+                diaNumero.append(numeral,selo);b.append(diaNumero);
+                if(formatarDataParaInput(d)===formatarDataParaInput(agoraConsulta))b.setAttribute('aria-current','date');
+                b.setAttribute('aria-pressed',String(diaConsultaSelecionado===formatarDataParaInput(d)));
+                b.dataset.dia=formatarDataParaInput(d);
+                const info=d.toLocaleDateString('pt-BR')+' · '+(folgas.length?'Folga: '+folgas.map(n=>'Turma '+n).join(' e '):'Nenhuma folga nas turmas selecionadas');
+                b.setAttribute('aria-label',info);b.title=info;
+                if(folgas.length){
+                    b.classList.add('tem-folga');
+                    const faixaConsulta=document.createElement('span');faixaConsulta.className='par';faixaConsulta.setAttribute('aria-hidden','true');
+                    for(const n of folgas){
+                        counts[n]++;
+                        const chip=document.createElement('b');chip.textContent=n;chip.style.background=cores[n];faixaConsulta.append(chip);
+                    }
+                    b.append(faixaConsulta);
+                }
+                const mostrarDetalhe=()=>{
+                    area.querySelector('.folgas-detalhe')?.remove();
+                    const detalhe=document.createElement('div');
+                    detalhe.className='folgas-detalhe';detalhe.setAttribute('role','status');
+                    const rotulo=document.createElement('strong');
+                    rotulo.textContent='Dia selecionado · '+d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+                    detalhe.append(rotulo,document.createTextNode(info.split(' · ')[1]));
+                    const fimDaSemana=Math.min(diasNoMes(ano,m),i+(6-d.getDay()));
+                    grade.querySelectorAll('.consulta-dia')[fimDaSemana-1]?.after(detalhe);
+                };
+                marcarData(b);
+                b.onclick=()=>{
+                    diaConsultaSelecionado=b.dataset.dia;
+                    const anterior=area.querySelector('.consulta-dia[aria-pressed="true"]');
+                    if(anterior){anterior.setAttribute('aria-pressed','false');marcarData(anterior);}
+                    b.setAttribute('aria-pressed','true');
+                    marcarData(b);
+                    mostrarDetalhe();
+                };
+                if(b.getAttribute('aria-pressed')==='true')queueMicrotask(mostrarDetalhe);
+                grade.append(b);
+            }
+            box.append(grade);
+            area.append(box);
+        }
+        const linhas=equipes.filter(n=>turmasVisiveis.has(n)).map(n=>'T'+n+': '+counts[n]);
+        byId('folgas-resumo').textContent=linhas.length?'Dias de folga · '+linhas.join('  |  '):'Nenhuma turma selecionada.';
+        byId('folgas-resumo').hidden=!anual&&linhas.length===7;
+    }
+    renderConsulta();
+
     if(!carregarDadosLocais())return;
     renderizarTudo();
 });
