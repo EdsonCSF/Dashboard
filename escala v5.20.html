@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Escala de Folgas v5.25</title>
+    <title>Escala de Folgas v5.26</title>
     
     <style>
         :root {
@@ -441,6 +441,11 @@
 #day-details-container{scroll-margin-top:8px}
 .selo-turma{display:inline-block;padding:.26em .54em;border-radius:6px;font:750 .83rem/1.1 system-ui;white-space:nowrap;background:var(--selo-cor);color:#10233c;border:1px solid #10233c40}
 .selo-turma.antiga{white-space:normal;background:#e7eef5;color:#253b50}
+.turma-contagem{font-size:.79rem;font-weight:700}
+.turma-nomes{list-style:none;padding:0;margin:3px 0 0;font-size:.86rem;line-height:1.32}
+.turma-nomes li{overflow-wrap:anywhere}
+#lista-turmas-container .turma-operadores .btn-delete{margin-top:5px;width:auto}
+@media(max-width:480px){.turma-nomes{font-size:.78rem}}
 @media(max-width:480px){.selo-turma{font-size:.74rem;padding:.24em .42em}}
 </style>
     <style>
@@ -582,7 +587,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.25 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.26 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -880,20 +885,39 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function renderizarTabelaTurmas() {
-        if (turmas.length === 0) {
-            listaTurmasContainer.innerHTML = '<p>Nenhuma turma cadastrada.</p>';
+        if (!turmas.length) {
+            listaTurmasContainer.innerHTML = "<p>Nenhuma turma cadastrada.</p>";
             return;
         }
-        let tableHtml = `<table><thead><tr><th>Nome da Turma</th><th>Regra</th><th>Ação</th></tr></thead><tbody>`;
-        turmas.forEach((turma, index) => {
-            if(turma.rota2027){
-                tableHtml+='<tr><td>'+seloTurma(turma.nome,turma)+'</td><td>Rodízio 2027</td><td>'+funcionarios.filter(f=>f.turma===turma.nome).length+' pessoas</td></tr>';
-                return;
+        const tabela = document.createElement("table");
+        const cabecalho = tabela.createTHead().insertRow();
+        for (const titulo of ["Nome da turma","Regra","Operadores"]) {
+            const th=document.createElement("th");th.scope="col";th.textContent=titulo;cabecalho.append(th);
+        }
+        const corpo=tabela.createTBody();
+        turmas.forEach((turma,index)=>{
+            const linha=corpo.insertRow();
+            linha.insertCell().innerHTML=seloTurma(turma.nome,turma);
+            linha.insertCell().textContent=turma.rota2027?"Rodízio 2027":"6×2 · "+turma.inicioFolga+"/01/2024";
+            const celula=linha.insertCell();celula.className="turma-operadores";
+            const nomes=funcionarios.filter(f=>f.turma===turma.nome).map(f=>f.nome).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+            const contagem=document.createElement("strong");
+            contagem.className="turma-contagem";
+            contagem.textContent=nomes.length===1?"1 pessoa":nomes.length+" pessoas";
+            celula.append(contagem);
+            if(nomes.length){
+                const lista=document.createElement("ul");lista.className="turma-nomes";lista.setAttribute("role","list");
+                for(const nome of nomes){const li=document.createElement("li");li.textContent=nome;lista.append(li);}
+                celula.append(lista);
             }
-            tableHtml += `<tr><td>${seloTurma(turma.nome,turma)}</td><td>6×2 · ${turma.inicioFolga}/01/2024</td><td><button class="btn-delete" data-index="${index}" data-tipo="turma" aria-label="Excluir turma ${turma.nome}">Excluir</button></td></tr>`;
+            if(!turma.rota2027){
+                const excluir=document.createElement("button");
+                excluir.type="button";excluir.className="btn-delete";excluir.textContent="Excluir";
+                excluir.dataset.index=index;excluir.dataset.tipo="turma";
+                excluir.setAttribute("aria-label","Excluir turma "+turma.nome);celula.append(excluir);
+            }
         });
-        tableHtml += '</tbody></table>';
-        listaTurmasContainer.innerHTML = tableHtml;
+        listaTurmasContainer.replaceChildren(tabela);
     }
 
     function renderizarSelectTurmas() {
