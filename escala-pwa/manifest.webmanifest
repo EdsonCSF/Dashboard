@@ -1,0 +1,26 @@
+{
+  "id": "/escala%20v5.20.html",
+  "name": "Escala de Folgas",
+  "short_name": "Escala",
+  "lang": "pt-BR",
+  "description": "Gestão de equipes, turnos e máquinas.",
+  "start_url": "/escala%20v5.20.html",
+  "scope": "/escala%20v5.20.html",
+  "display": "standalone",
+  "background_color": "#dcedff",
+  "theme_color": "#075a9c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

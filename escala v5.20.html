@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Escala de Folgas v5.31</title>
+    <title>Escala de Folgas v5.32</title>
     
     <style>
         :root {
@@ -544,6 +544,18 @@
 .col-mq{min-width:54px;max-width:150px;overflow-wrap:anywhere;font-weight:650}
 .turma-mq{display:block;font-size:.76rem;color:#365673;margin:0 0 4px;overflow-wrap:anywhere}
 </style>
+<link rel="manifest" href="/escala-pwa/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/escala-pwa/icon-192.png">
+<link rel="apple-touch-icon" href="/escala-pwa/icon-192.png">
+<meta name="theme-color" content="#075a9c">
+<style>
+#consulta-setor button .cargo-op2{background:#dbeafe;color:#174ea6;display:inline-block;border-radius:5px;padding:1px 4px;font-size:.65rem;font-weight:800;line-height:1.12}
+.escala-instalar{display:flex;justify-content:center;align-items:center;margin:0 auto 10px}
+#escala-install{width:auto;min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;margin:0;border-radius:9px;background:#e5f4ff;color:#134f81;border:1px solid #9bc6e6;font-size:.8rem;font-weight:750}
+#escala-install svg{width:15px;height:15px;flex:none}
+#escala-install-help{font-size:.82rem;color:#153e60;background:#e7f3ff;border-radius:8px;padding:8px;margin:-5px 0 9px;text-align:center}
+.escala-instalar[hidden],#escala-install-help[hidden]{display:none!important}
+</style>
 </head>
 <body>
 
@@ -558,6 +570,10 @@
     </svg>
 </header>
 <main class="container" id="main-container">
+    <div class="escala-instalar" id="escala-install-area" hidden>
+      <button type="button" id="escala-install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Instalar Escala</button>
+    </div>
+    <p id="escala-install-help" role="status" hidden></p>
     <nav class="scale-tabs" role="tablist" aria-label="Telas da Escala de Folgas">
         <button type="button" role="tab" id="tab-calendar" aria-controls="calendar-view-container" aria-selected="true">Calendário</button>
         <button type="button" role="tab" id="tab-teams" aria-controls="panel-teams" aria-selected="false" tabindex="-1">Turmas</button>
@@ -680,7 +696,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.31 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.32 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -1814,7 +1830,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     saveBackupBtn.addEventListener('click', function() {
         const data = {
-            versao:531, turmas: turmas,
+            versao:532, turmas: turmas,
             funcionarios: funcionarios,
             escala: escala
         };
@@ -1822,7 +1838,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const now = new Date();
-        const filename = `escala_backup_531_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
+        const filename = `escala_backup_532_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
         a.download = filename;
         a.click();
         URL.revokeObjectURL(a.href);
@@ -2043,13 +2059,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if(Number.isInteger(n)&&n>=1&&n<=7){chip.style.setProperty('--peca-cor',cores[n]);chip.dataset.turma=String(n);}
             else {chip.style.setProperty('--peca-cor','#cbd5e1');chip.dataset.turma='antiga';}
             chip.append(novoElemento('strong','',p.f.nome));
-            if(!noMapa||p.f.cargo==='OP3')chip.append(novoElemento('span',p.f.cargo==='OP3'?'cargo-op3':'setor-cargo',p.f.cargo==='Lider'?'Líder':p.f.cargo));
+            if(!noMapa||p.f.cargo==='OP3')chip.append(novoElemento('span',p.f.cargo==='OP3'?'cargo-op3':p.f.cargo==='OP2'?'cargo-op2':'setor-cargo',p.f.cargo==='Lider'?'Líder':p.f.cargo));
             if(extra)chip.append(novoElemento('small','',extra));
-            if(noMapa&&['operador','regulador','encaixe'].includes(p.papel))chip.append(novoElemento('span','setor-selo-cobertura',p.papel==='encaixe'?'Encaixe':'Cobre'));
+            if(noMapa&&['operador','regulador','encaixe'].includes(p.papel))chip.append(novoElemento('span','setor-selo-cobertura',p.papel==='encaixe'?'Encaixe':'Cober.'));
             const linhas=[p.f.cargo+' · '+nomeTurma, 'Status: '+(p.s==='T'?'Trabalhando':legenda[p.s]||'Ausente')+' · '+funcoesSetor[p.papel],'Máquinas cadastradas: '+textoMQ(p.m)];
             if(alocacoes.has(p))linhas.push('Alocação do dia: '+alocacoes.get(p).slice().sort((a,b)=>ids.indexOf(a)-ids.indexOf(b)).join(' / '));
             if(p.papel==='lider')linhas.push('Responsável por todo o setor: '+(ids.join(' / ')||'Todas as máquinas'));
-            if(p.papel==='encaixe'&&alocacoes.has(p))linhas.push('Cobre: '+(ladosAlocados.get(p)==='superior'?'Regulador':'Operador'));
+            if(p.papel==='encaixe'&&alocacoes.has(p))linhas.push('Cobertura: '+(ladosAlocados.get(p)==='superior'?'Regulador':'Operador'));
             chip.title=p.f.nome+' · '+linhas.join(' · ');
             chip.setAttribute('aria-label',chip.title);
             chip.onclick=()=>focarPeca(chip,p.f.nome,linhas);
@@ -2240,6 +2256,29 @@ document.addEventListener('DOMContentLoaded', function() {
     if(!carregarDadosLocais())return;
     renderizarTudo();
 });
+</script>
+<script>
+(()=>{
+ const area=document.getElementById('escala-install-area'),botao=document.getElementById('escala-install'),ajuda=document.getElementById('escala-install-help');
+ if(!window.isSecureContext||!/^https?:$/.test(location.protocol))return;
+ const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let promptInstalacao=null;
+ if(!instalado())area.hidden=false;
+ window.addEventListener('beforeinstallprompt',evento=>{
+   evento.preventDefault();promptInstalacao=evento;area.hidden=instalado();
+ });
+ botao.addEventListener('click',async()=>{
+   if(instalado()){area.hidden=true;ajuda.hidden=true;return;}
+   if(promptInstalacao){
+     const evento=promptInstalacao;promptInstalacao=null;
+     try{await evento.prompt();const r=await evento.userChoice;if(r.outcome==='accepted'){area.hidden=true;ajuda.hidden=true;return;}}catch{}
+   }
+   ajuda.textContent=/iPhone|iPad|iPod/i.test(navigator.userAgent)?'No Safari, toque em Compartilhar → Adicionar à Tela de Início.':'Abra o menu do navegador (⋮) e escolha Instalar app ou Adicionar à tela inicial.';
+   ajuda.hidden=!ajuda.hidden;
+ });
+ window.addEventListener('appinstalled',()=>{area.hidden=true;ajuda.hidden=true;promptInstalacao=null;});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/escala-sw.js',{scope:'/escala%20v5.20.html'}).catch(()=>{});
+})();
 </script>
 </body>
 </html>
