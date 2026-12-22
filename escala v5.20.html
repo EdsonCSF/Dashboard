@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Escala de Folgas v5.33</title>
+    <title>Escala de Folgas v5.34</title>
     
     <style>
         :root {
@@ -703,7 +703,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.33 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.34 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -973,17 +973,23 @@ document.addEventListener('DOMContentLoaded', function() {
         const n=((passos%7)+7)%7;
         return n===0?[1,7]:[n,n+1];
     }
+    function rodizioNovoVigente(d){
+        return d.getFullYear()>2026 || (d.getFullYear()===2026 && d.getMonth()===11 && d.getDate()>=16);
+    }
+    function folgasNovas(d){
+        return d.getFullYear()===2026 && d.getMonth()===11 ? folgasDaConsulta(d) : dupla(d);
+    }
     function faixa(d){
-        const par=dupla(d);
+        const par=folgasNovas(d);
         return '<span class="par" title="Folga das turmas '+par.join(' e ')+'">'+par.map(n=>'<b style="background:'+cores[n]+';color:#10233c">'+n+'</b>').join('')+'</span>';
     }
     function turmaEm(f,d){
-        return d.getFullYear()<2027 && f.anterior521 ? f.anterior521 : f.turma;
+        return !rodizioNovoVigente(d) && f.anterior521 ? f.anterior521 : f.turma;
     }
     function getStatusNaEscala(f,d){
         const t=turmas.find(t=>t.nome===turmaEm(f,d));
         if(!t)return 'T';
-        if(t.rota2027)return dupla(d).includes(t.rota2027)?'F':'T';
+        if(t.rota2027)return folgasNovas(d).includes(t.rota2027)?'F':'T';
         const dias=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2024,0,t.inicioFolga))/86400000;
         return ((dias%8)+8)%8<2?'F':'T';
     }
@@ -996,7 +1002,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderizarTudo() {
         garantirTurmas();
         const qtd=funcionarios.filter(f=>turmas.some(t=>t.rota2027&&t.nome===f.turma)).length;
-        document.getElementById('progresso').textContent=qtd+' de '+funcionarios.length+' nas novas turmas. Para transferir, toque em Editar e selecione a turma de 2027. A mudança vale desde 01/01/2027 e mantém as exceções individuais.';
+        document.getElementById('progresso').textContent=qtd+' de '+funcionarios.length+' nas novas turmas. Para transferir, toque em Editar e selecione a turma de 2027. A mudança vale desde 16/12/2026 e mantém as exceções individuais.';
         renderizarTabelaTurmas();
         renderizarSelectTurmas();
         renderizarTabelaFuncionarios();
@@ -1104,7 +1110,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('calendar-month-year').textContent = `${dataNavegacao.toLocaleString('pt-BR', { month: 'long' })} de ${ano}`;
         
         document.getElementById('nota').textContent=ano<2027
-            ? 'Até dezembro de 2026, os operadores transferidos seguem a turma anterior. Você já pode escolher a nova turma em Profissionais → Editar.'
+            ? 'Até 15/12/2026, os profissionais transferidos mantêm a turma anterior. A partir de 16/12, seguem a nova turma; quem ainda está na escala antiga mantém o ciclo 6×2.'
             : (ano>2027?'Projeção do rodízio de 2027. ':'')+'Os números indicam as turmas de folga. Os nomes seguem a escala de cada pessoa e suas exceções.';
                 const primeiroDiaDoMes = new Date(ano, mes, 1);
         const dataInicioGrid = new Date(primeiroDiaDoMes);
@@ -1193,7 +1199,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
             
-            dayCell.innerHTML = `<div class="day-number"><span>${diaAtual.getDate()}</span><span class="selo-data" aria-hidden="true"></span></div>${ano>=2027 && diaAtual.getMonth()===mes?faixa(diaAtual):""}<div class="day-entries">${entriesHtml}</div>`;
+            dayCell.innerHTML = `<div class="day-number"><span>${diaAtual.getDate()}</span><span class="selo-data" aria-hidden="true"></span></div>${rodizioNovoVigente(diaAtual) && diaAtual.getMonth()===mes?faixa(diaAtual):""}<div class="day-entries">${entriesHtml}</div>`;
             marcarData(dayCell);
             calendarGrid.appendChild(dayCell);
         }
@@ -1441,7 +1447,7 @@ document.addEventListener('DOMContentLoaded', function() {
         editFuncTurma.onchange=()=>{
             const nova=turmas.find(t=>t.nome===editFuncTurma.value);
             document.getElementById('mudanca').textContent=nova?.rota2027
-                ? ('Rodízio a partir de 01/01/2027. '+(func.anterior521 || !turmas.find(t=>t.nome===func.turma)?.rota2027?'Até 31/12/2026 permanece '+(func.anterior521||func.turma)+'.':''))
+                ? ('Rodízio a partir de 16/12/2026. '+(func.anterior521 || !turmas.find(t=>t.nome===func.turma)?.rota2027?'Até 15/12/2026 permanece '+(func.anterior521||func.turma)+'.':''))
                 : 'Escala antiga 6×2. Escolha uma turma de 2027 para transferir este operador.';
         };
         editFuncId.value = func.id;
@@ -2029,7 +2035,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     function turmasDeFolgaNoSetor(d){
         const vigentes=new Set(funcionarios.map(f=>turmaEm(f,d)));
-        return turmas.filter(t=>t.rota2027 ? d.getFullYear()>=2027 : vigentes.has(t.nome))
+        return turmas.filter(t=>t.rota2027 ? rodizioNovoVigente(d) : vigentes.has(t.nome))
             .filter(t=>getStatusNaEscala({turma:t.nome},d)==='F')
             .sort((a,b)=>(a.rota2027||8)-(b.rota2027||8)||a.nome.localeCompare(b.nome,'pt-BR'));
     }
