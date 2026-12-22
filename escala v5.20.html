@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Escala de Folgas v5.32</title>
+    <title>Escala de Folgas v5.33</title>
     
     <style>
         :root {
@@ -468,7 +468,14 @@
 .cargo-op3{background:#dcfce7;color:#14532d;display:inline-block;border-radius:5px;padding:1px 5px;font-weight:800}
 .setor-ferramentas{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
 #consulta-setor h3{margin:10px 0}
-.setor-ferramentas label{display:grid;gap:4px}
+.setor-ferramentas label{display:grid;gap:4px;min-width:0}
+#consulta-setor .setor-ferramentas{column-gap:6px;row-gap:6px}
+#setor-turmas-folga{flex:1 1 105px;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;text-align:right}
+#setor-turmas-folga strong{font-size:.76rem;color:#294c68;line-height:1.15}
+#setor-folgas-selos{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;min-height:27px}
+#setor-folgas-selos .selo-turma{font-size:.68rem;padding:.28em .3em}
+#setor-folgas-selos .setor-vazio{margin:0;font-size:.72rem}
+@media(max-width:340px){#setor-turmas-folga{flex-basis:100%;align-items:flex-start;text-align:left}#setor-folgas-selos{justify-content:flex-start}}
 #consulta-setor button,#consulta-setor input{width:auto;margin:0;min-height:39px;padding:6px 10px}
 #setor-resumo{font-weight:650;margin:10px 0}
 .setor-scroll{overflow-x:auto;padding:4px 3px 12px;max-width:100%}
@@ -647,7 +654,7 @@
 </div>
 <section id="consulta-setor" aria-labelledby="setor-titulo" hidden>
   <h3 id="setor-titulo">Setor · Máquinas por dia</h3>
-  <div class="setor-ferramentas"><label>Data da escala<input id="setor-data" type="date"></label><button type="button" id="setor-hoje">Hoje</button></div>
+  <div class="setor-ferramentas"><label>Data da escala<input id="setor-data" type="date"></label><button type="button" id="setor-hoje">Hoje</button><div id="setor-turmas-folga" role="status" aria-live="polite"><strong>Turmas de folga</strong><div id="setor-folgas-selos"></div></div></div>
   <p id="setor-resumo" aria-live="polite"></p>
   <p class="consulta-nota">Toque em uma máquina ou pessoa para ver os detalhes. As cores identificam as turmas.</p>
   <div id="setor-quadro"></div>
@@ -696,7 +703,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.32 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.33 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -2020,11 +2027,19 @@ document.addEventListener('DOMContentLoaded', function() {
         flexSlots.forEach((v,u)=>{adicionar(u.p,v.m,v.lado);cobertas.add(v);});
         return {alocacoes,ladosAlocados,vagas:faltas.filter(v=>!cobertas.has(v)),cobertas:cobertas.size};
     }
+    function turmasDeFolgaNoSetor(d){
+        const vigentes=new Set(funcionarios.map(f=>turmaEm(f,d)));
+        return turmas.filter(t=>t.rota2027 ? d.getFullYear()>=2027 : vigentes.has(t.nome))
+            .filter(t=>getStatusNaEscala({turma:t.nome},d)==='F')
+            .sort((a,b)=>(a.rota2027||8)-(b.rota2027||8)||a.nome.localeCompare(b.nome,'pt-BR'));
+    }
     function renderSetor(){
         const picker=byId('setor-data'),root=byId('setor-quadro');
         picker.value=dataSetor;
         const d=new Date(dataSetor+'T12:00:00');
         if(!Number.isFinite(d.getTime()))return;
+        const folgas=turmasDeFolgaNoSetor(d);
+        byId('setor-folgas-selos').innerHTML=folgas.length?folgas.map(t=>seloTurma(t.nome,t)).join(''):'<span class="setor-vazio">Nenhuma</span>';
         const pessoas=funcionarios.map(f=>({f,m:maquinasDe(f),s:getStatus(f,d),papel:papelDe(f)}))
             .sort((a,b)=>a.f.nome.localeCompare(b.f.nome,'pt-BR'));
         const ids=[...new Set(pessoas.flatMap(p=>p.m).filter(m=>m!=='*'))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
