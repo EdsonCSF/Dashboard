@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Escala de Folgas v5.26</title>
+    <title>Escala de Folgas v5.31</title>
     
     <style>
         :root {
@@ -462,6 +462,88 @@
 #calendar-grid .calendar-day{min-width:0}
 #calendar-grid .day-entries{width:100%}
 </style>
+<style>
+[hidden]{display:none!important}
+#calendar-view-container .consulta-menu{grid-template-columns:1fr .8fr 1.45fr .95fr}
+.cargo-op3{background:#dcfce7;color:#14532d;display:inline-block;border-radius:5px;padding:1px 5px;font-weight:800}
+.setor-ferramentas{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+#consulta-setor h3{margin:10px 0}
+.setor-ferramentas label{display:grid;gap:4px}
+#consulta-setor button,#consulta-setor input{width:auto;margin:0;min-height:39px;padding:6px 10px}
+#setor-resumo{font-weight:650;margin:10px 0}
+.setor-scroll{overflow-x:auto;padding:4px 3px 12px;max-width:100%}
+.setor-grade{display:grid;gap:6px;width:max-content;min-width:100%;align-items:start}
+.setor-maquina{display:grid;place-items:center;justify-self:center;width:52px;height:45px;background:#12589a;color:#fff;border-radius:7px;font-weight:850;overflow-wrap:anywhere;line-height:1.08;padding:2px;text-align:center;box-sizing:border-box}
+.setor-col{min-width:0;display:grid;gap:4px}
+.setor-pessoa{background:#eaf4fd;color:#0b2f4b;border:1px solid #b9d9ec;border-radius:7px;padding:5px 7px;font-size:.8rem;display:flex;align-items:center;gap:3px 5px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.setor-pessoa small{flex-basis:100%;color:#294c68}
+.setor-compartilhado{justify-self:center;justify-content:center;text-align:center;border-color:#1374bc;background:#d8edff;margin-top:1px;max-width:90%}
+.setor-vazio{font-size:.8rem;color:#385268;margin:4px 0}
+.setor-faixa{background:#dfeefa;color:#133955;border-left:4px solid #1974aa;border-radius:5px;padding:5px 8px;margin:9px 0 5px;font-size:.86rem}
+.setor-lista{display:flex;gap:5px;flex-wrap:wrap}
+.setor-ausente{background:#f3f5f8;border-color:#cbd5e1}
+.mq-ajuda{color:#254963;font-size:.76rem}
+#success-message{pointer-events:none}
+
+</style>
+<style>
+.setor-cobertura{display:flex;gap:6px;flex-wrap:wrap;font-size:.77rem;margin:6px 0}
+.setor-ok,.setor-alerta{background:#dcfce7;color:#14532d;font-weight:700;border-radius:6px;padding:4px 8px}
+.setor-alerta{background:#fee2e2;color:#991b1b}
+.setor-mapa{width:100%;min-width:calc(var(--mq-cols) * 48px);background:#fff;color:#123650;border:1px solid #cbddeb;border-radius:10px;padding:7px 3px;box-sizing:border-box}
+.setor-mq-grid{display:grid;grid-template-columns:repeat(var(--mq-cols),minmax(0,1fr));gap:5px 2px;align-items:center;min-height:24px}
+.setor-mq-linha{margin:5px 0}
+.setor-rotulo{font-size:.72rem;font-weight:750;text-transform:uppercase;color:#435e78;margin:3px 3px 5px;letter-spacing:.035em}
+.setor-maquina{background:#102a40;color:#fff;width:min(100%,54px);height:37px;margin:auto;font-size:.95rem;border-radius:7px}
+.setor-mapa .setor-pessoa{background:transparent;border:0;padding:2px;display:flex;flex-direction:column;gap:0;justify-content:center;text-align:center;font-size:.8rem;line-height:1.15}
+.setor-op1 strong{color:#a32323}.setor-op2 strong{color:#805500}.setor-op3 strong{color:#14732b}.setor-lider strong{color:#492a7c}
+.setor-mapa .setor-pessoa small{font-size:.65rem;color:#365673;flex-basis:auto}
+.setor-selo-cobertura{background:#dbeafe;color:#124889;border:1px solid #a5c4e9;border-radius:4px;padding:0px 2px;font-size:.62rem;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.setor-sem-cobertura{background:#fee2e2;color:#991b1b;padding:4px 1px;text-align:center;font-size:.64rem;line-height:1.12;border-radius:5px;overflow-wrap:anywhere}
+@media(min-width:700px){.setor-mapa{padding:12px 8px}.setor-mapa .setor-pessoa{font-size:.95rem}.setor-maquina{height:44px;width:62px}.setor-rotulo{font-size:.8rem}}
+</style>
+<style>
+/* Peças do setor: mesmo acabamento dos filtros de turma do calendário. */
+#consulta-setor .setor-mapa{background:#fff;border:1px solid #cbddeb;padding:9px 4px 12px;border-radius:12px;min-width:calc(var(--mq-cols) * 46px)}
+#consulta-setor .setor-mq-grid{gap:5px 3px;align-items:stretch;min-height:42px}
+#consulta-setor .setor-mq-linha{margin:7px 0;padding:3px 0;align-items:center}
+#consulta-setor .setor-rotulo{margin:6px 2px;font-size:.72rem;letter-spacing:.02em}
+#consulta-setor button.setor-maquina{
+  display:grid;place-items:center;background:#111;color:#fff;border:1px solid #000;border-radius:9px;
+  min-height:41px;width:100%;max-width:76px;padding:4px 1px;line-height:1.05;margin:auto;font-weight:850;font-size:.92rem;
+}
+#consulta-setor button.setor-pessoa{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;flex-wrap:nowrap;gap:3px;min-height:40px;
+  background:var(--peca-cor,#cbd5e1);color:#10233c;border:1px solid #394d61;border-radius:9px;
+  padding:4px 3px;text-align:center;line-height:1.12;font-size:.78rem;font-weight:750;overflow-wrap:anywhere;
+  width:auto;min-width:0;margin:0;box-shadow:0 1px 1px #10233c22;
+}
+#consulta-setor .setor-mapa button.setor-pessoa{width:100%;border-radius:9px}
+#consulta-setor button.setor-pessoa strong{font:inherit;color:inherit;word-break:normal;overflow-wrap:anywhere}
+#consulta-setor button.setor-pessoa small{color:inherit;font-size:.65rem;font-weight:650;line-height:1.08;flex-basis:auto}
+#consulta-setor button .setor-selo-cobertura,#consulta-setor button .setor-cargo{background:#ffffffb8;color:#10233c;border:0;border-radius:4px;padding:1px 3px;font-size:.64rem;line-height:1.12}
+#consulta-setor button .cargo-op3{font-size:.65rem;line-height:1.12;background:#166534;color:#fff;padding:1px 4px}
+#consulta-setor button.setor-pessoa[aria-pressed=true],#consulta-setor button.setor-maquina[aria-pressed=true]{outline:2px solid #035b96;outline-offset:2px}
+#consulta-setor button.setor-pessoa:focus-visible,#consulta-setor button.setor-maquina:focus-visible{outline:2px solid #035b96;outline-offset:2px}
+#consulta-setor .setor-lista{gap:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+#consulta-setor .setor-faixa{border:0;background:#132a40;color:white;text-align:center;padding:6px 10px;border-radius:9px;margin-top:13px}
+#consulta-setor .setor-sem-cobertura{border:1px dashed #b91c1c;border-radius:9px;align-content:center}
+#consulta-setor .setor-detalhe{border:1px solid #a9cde5;border-radius:10px;padding:8px;background:#e7f3ff;color:#153450;font-size:.8rem;line-height:1.5;margin-top:5px}
+#consulta-setor .setor-detalhe strong{font-size:.92rem}
+@media(min-width:700px){#consulta-setor .setor-mapa{padding:14px;max-width:1100px}#consulta-setor button.setor-pessoa{font-size:.92rem;min-height:48px}#consulta-setor button.setor-maquina{min-height:48px}#consulta-setor .setor-lista{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+</style>
+<style>
+#consulta-setor .setor-lideranca{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:3px 0 8px;border-bottom:1px solid #d6e2ec;margin-bottom:6px}
+#consulta-setor .setor-lideranca button.setor-pessoa{width:auto;min-width:min(100%,150px);max-width:100%;min-height:40px;padding:6px 12px}
+#consulta-setor .setor-lideranca .setor-sem-cobertura{min-width:125px;padding:7px}
+</style>
+<style>
+#lista-funcionarios-container .cargo-op2,#day-details-container .cargo-op2{background:#dbeafe;color:#174ea6;display:inline-block;border-radius:5px;padding:1px 5px;font-weight:800;white-space:nowrap}
+#lista-funcionarios-container .cargo-op3,#day-details-container .cargo-op3{white-space:nowrap}
+#lista-funcionarios-container .cargo-lider,#day-details-container .cargo-lider{background:#ede9fe;color:#5b21b6;display:inline-block;border-radius:5px;padding:1px 5px;font-weight:800;white-space:nowrap}
+.col-mq{min-width:54px;max-width:150px;overflow-wrap:anywhere;font-weight:650}
+.turma-mq{display:block;font-size:.76rem;color:#365673;margin:0 0 4px;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 
@@ -479,7 +561,7 @@
     <nav class="scale-tabs" role="tablist" aria-label="Telas da Escala de Folgas">
         <button type="button" role="tab" id="tab-calendar" aria-controls="calendar-view-container" aria-selected="true">Calendário</button>
         <button type="button" role="tab" id="tab-teams" aria-controls="panel-teams" aria-selected="false" tabindex="-1">Turmas</button>
-        <button type="button" role="tab" id="tab-employees" aria-controls="panel-employees" aria-selected="false" tabindex="-1">Funcionários</button>
+        <button type="button" role="tab" id="tab-employees" aria-controls="panel-employees" aria-selected="false" tabindex="-1">Profissionais</button>
         <button type="button" role="tab" id="tab-capacity" aria-controls="panel-capacity" aria-selected="false" tabindex="-1">Capacidade</button>
         <button type="button" role="tab" id="tab-backup" aria-controls="panel-backup" aria-selected="false" tabindex="-1">Backup</button>
     </nav>
@@ -507,19 +589,22 @@
     </section>
 
     <section class="scale-panel section" id="panel-employees" role="tabpanel" aria-labelledby="tab-employees" hidden>
-        <h2>Funcionários</h2>
+        <h2>Profissionais</h2>
         <div class="scale-block">
-            <h3>Adicionar funcionário</h3><p class="aviso" id="progresso"></p>
+            <h3>Adicionar profissional</h3><p class="aviso" id="progresso"></p>
             <form id="form-funcionario" class="form-grid">
-                <label>Nome completo<input type="text" id="func-nome" placeholder="Nome do Funcionário" required aria-label="Nome do funcionário"></label>
-                <label>DRT (opcional)<input type="text" id="func-drt" placeholder="DRT (Opcional)" aria-label="DRT do funcionário"></label>
-                <label>Cargo<select id="func-cargo" required aria-label="Cargo do funcionário">
+                <label>Nome completo<input type="text" id="func-nome" placeholder="Nome do Profissional" required aria-label="Nome do profissional"></label>
+                <label>DRT (opcional)<input type="text" id="func-drt" placeholder="DRT (Opcional)" aria-label="DRT do profissional"></label>
+                <label>Cargo<select id="func-cargo" required aria-label="Cargo do profissional">
                     <option value="OP1">OP1</option>
                     <option value="OP2">OP2</option>
+                    <option value="OP3">OP3</option>
                     <option value="Lider">Líder</option>
                 </select></label>
-                <label>Turma<select id="func-turma" required aria-label="Turma do funcionário"><option value="">Selecione uma turma...</option></select></label>
-                <label>Férias programadas<select id="func-mes-ferias" aria-label="Mês de férias programadas do funcionário">
+                <label>MQ (máquina)<input id="func-mq" type="text" maxlength="1299" placeholder="A1 ou A1 A2"><small class="mq-ajuda">Titular: OP1/OP3 = 1 MQ; OP2 = até 2. Para líder, folguista ou encaixe use TODAS ou informe os códigos.</small></label>
+                <label>Função no setor<select id="func-papel"><option value="regular">Titular</option><option value="operador">Operador folguista</option><option value="regulador">Regulador folguista</option></select></label>
+                <label>Turma<select id="func-turma" required aria-label="Turma do profissional"><option value="">Selecione uma turma...</option></select></label>
+                <label>Férias programadas<select id="func-mes-ferias" aria-label="Mês de férias programadas do profissional">
                     <option value="">Mês de Férias Programadas (Opcional)</option>
                     <option value="Janeiro">Janeiro</option><option value="Fevereiro">Fevereiro</option>
                     <option value="Março">Março</option><option value="Abril">Abril</option>
@@ -529,10 +614,10 @@
                     <option value="Novembro">Novembro</option><option value="Dezembro">Dezembro</option>
                 </select></label>
             </form>
-            <button id="btn-add-func" class="btn-add" style="margin-top: 10px;" aria-label="Adicionar novo funcionário">Adicionar Funcionário</button>
+            <button id="btn-add-func" class="btn-add" style="margin-top: 10px;" aria-label="Adicionar novo profissional">Adicionar Profissional</button>
         </div>
         <div class="scale-block">
-            <h3>Funcionários cadastrados</h3>
+            <h3>Profissionais cadastrados</h3>
             <div id="lista-funcionarios-container"></div>
         </div>
     </section>
@@ -542,7 +627,15 @@
   <button type="button" data-consulta="mes" aria-pressed="true">Mês</button>
   <button type="button" data-consulta="ano" aria-pressed="false">Ano</button>
   <button type="button" data-consulta="operadores" aria-pressed="false">Operadores</button>
+  <button type="button" data-consulta="setor" aria-pressed="false">Setor</button>
 </div>
+<section id="consulta-setor" aria-labelledby="setor-titulo" hidden>
+  <h3 id="setor-titulo">Setor · Máquinas por dia</h3>
+  <div class="setor-ferramentas"><label>Data da escala<input id="setor-data" type="date"></label><button type="button" id="setor-hoje">Hoje</button></div>
+  <p id="setor-resumo" aria-live="polite"></p>
+  <p class="consulta-nota">Toque em uma máquina ou pessoa para ver os detalhes. As cores identificam as turmas.</p>
+  <div id="setor-quadro"></div>
+</section>
 <section id="consulta-folgas" aria-label="Folgas por turma">
   <div id="folgas-turmas" class="consulta-turmas" role="group" aria-label="Filtrar turmas">
     <button type="button" id="folgas-todas" aria-pressed="true">Todas</button>
@@ -587,14 +680,14 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.26 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.31 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
             <h3>Adicionar/Editar Exceção</h3>
             <form id="full-exception-form">
-                <label for="exception-func-select">Funcionário:</label>
-                <select id="exception-func-select" required aria-label="Selecione o funcionário"></select>
+                <label for="exception-func-select">Profissional:</label>
+                <select id="exception-func-select" required aria-label="Selecione o profissional"></select>
                 
                 <label for="exception-type">Tipo de Exceção:</label>
                 <select id="exception-type" required aria-label="Tipo de exceção">
@@ -631,29 +724,35 @@
 
     <div id="edit-employee-modal" class="modal">
         <div class="modal-content">
-            <h3>Editar Funcionário</h3>
+            <h3>Editar Profissional</h3>
             <form id="edit-employee-form">
                 <input type="hidden" id="edit-func-id">
                 
                 <label for="edit-func-nome">Nome:</label>
-                <input type="text" id="edit-func-nome" required aria-label="Nome do funcionário">
+                <input type="text" id="edit-func-nome" required aria-label="Nome do profissional">
                 
                 <label for="edit-func-drt">DRT:</label>
-                <input type="text" id="edit-func-drt" aria-label="DRT do funcionário">
+                <input type="text" id="edit-func-drt" aria-label="DRT do profissional">
                 
                 <label for="edit-func-cargo">Cargo:</label>
-                <select id="edit-func-cargo" required aria-label="Cargo do funcionário">
+                <select id="edit-func-cargo" required aria-label="Cargo do profissional">
                     <option value="OP1">OP1</option>
                     <option value="OP2">OP2</option>
+                    <option value="OP3">OP3</option>
                     <option value="Lider">Líder</option>
                 </select>
                 
+                <label for="edit-func-mq">MQ (máquina)</label>
+                <input id="edit-func-mq" maxlength="1299" placeholder="A1 ou A1 A2" aria-describedby="mq-edicao-ajuda">
+                <small class="mq-ajuda" id="mq-edicao-ajuda">Separe os códigos com espaço ou use TODAS (líder, folguista e encaixe).</small>
+                <label for="edit-func-papel">Função no setor</label>
+                <select id="edit-func-papel"><option value="regular">Titular</option><option value="operador">Operador folguista</option><option value="regulador">Regulador folguista</option></select>
                 <label for="edit-func-turma">Turma</label>
-                <select id="edit-func-turma" required aria-label="Turma do funcionário"></select>
+                <select id="edit-func-turma" required aria-label="Turma do profissional"></select>
                 <small id="mudanca" style="display:block;color:#154777;margin:5px 0 10px"></small>
 
                 <label for="edit-func-mes-ferias">Mês de Férias Programadas:</label>
-                <select id="edit-func-mes-ferias" aria-label="Mês de férias programadas do funcionário">
+                <select id="edit-func-mes-ferias" aria-label="Mês de férias programadas do profissional">
                     <option value="">Nenhum</option>
                     <option value="Janeiro">Janeiro</option><option value="Fevereiro">Fevereiro</option>
                     <option value="Março">Março</option><option value="Abril">Abril</option>
@@ -703,7 +802,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const exceptionEndDate = document.getElementById('exception-end-date'); 
     const exceptionDaysGroup = document.getElementById('exception-days-group'); 
 
-    // Elementos do Modal de Edição de Funcionário
+    // Elementos do Modal de Edição de Profissional
     const editEmployeeModal = document.getElementById('edit-employee-modal');
     const editEmployeeForm = document.getElementById('edit-employee-form');
     const editFuncId = document.getElementById('edit-func-id');
@@ -817,7 +916,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return new Date(ano, mes + 1, 0).getDate();
     }
 
-    // --- LÓGICA CENTRAL DE STATUS (SEMPRE APLICADA A UM FUNCIONÁRIO ESPECÍFICO) ---
+    // --- LÓGICA CENTRAL DE STATUS (SEMPRE APLICADA A UM PROFISSIONAL ESPECÍFICO) ---
     function getStatus(func, dataAlvo) {
         const data = new Date(dataAlvo.getFullYear(), dataAlvo.getMonth(), dataAlvo.getDate());
         const chaveExcecao = `${func.id}-${data.getFullYear()}-${data.getMonth()}-${data.getDate()}`;
@@ -881,6 +980,7 @@ document.addEventListener('DOMContentLoaded', function() {
         renderizarCalendario();
         dayDetailsContainer.innerHTML = ''; // Limpa detalhes do dia
         if (!capacityPanel.hidden) renderizarGraficoCapacidade();
+        if(modoConsulta==="setor")renderSetor();
         console.log('renderizarTudo executado');
     }
 
@@ -900,14 +1000,18 @@ document.addEventListener('DOMContentLoaded', function() {
             linha.insertCell().innerHTML=seloTurma(turma.nome,turma);
             linha.insertCell().textContent=turma.rota2027?"Rodízio 2027":"6×2 · "+turma.inicioFolga+"/01/2024";
             const celula=linha.insertCell();celula.className="turma-operadores";
-            const nomes=funcionarios.filter(f=>f.turma===turma.nome).map(f=>f.nome).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+            const nomes=funcionarios.filter(f=>f.turma===turma.nome).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
             const contagem=document.createElement("strong");
             contagem.className="turma-contagem";
             contagem.textContent=nomes.length===1?"1 pessoa":nomes.length+" pessoas";
             celula.append(contagem);
             if(nomes.length){
                 const lista=document.createElement("ul");lista.className="turma-nomes";lista.setAttribute("role","list");
-                for(const nome of nomes){const li=document.createElement("li");li.textContent=nome;lista.append(li);}
+                for(const f of nomes){
+                    const li=document.createElement("li");li.textContent=f.nome;
+                    const mq=mqTabela(f);if(mq!=='—'){const tag=document.createElement('small');tag.className='turma-mq';tag.textContent='MQ: '+mq;li.append(tag);}
+                    lista.append(li);
+                }
                 celula.append(lista);
             }
             if(!turma.rota2027){
@@ -935,23 +1039,34 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    function seloCargo(cargo){
+        if(cargo==='OP2')return '<span class="cargo-op2">OP2</span>';
+        if(cargo==='OP3')return '<span class="cargo-op3">OP3</span>';
+        if(cargo==='Lider')return '<span class="cargo-lider">Líder</span>';
+        const el=document.createElement('span');el.textContent=cargo||'—';return el.innerHTML;
+    }
+    function mqTabela(f){
+        const ms=maquinasDe(f);
+        return ms.length?textoMQ(ms):'—';
+    }
     function renderizarTabelaFuncionarios() {
         if (funcionarios.length === 0) {
-            listaFuncionariosContainer.innerHTML = '<p>Nenhum funcionário cadastrado.</p>';
+            listaFuncionariosContainer.innerHTML = '<p>Nenhum profissional cadastrado.</p>';
             return;
         }
-        let tableHtml = `<table><thead><tr><th>Nome</th><th>DRT</th><th>Cargo</th><th>Turma</th><th>Férias Prog.</th><th>Ação</th></tr></thead><tbody>`;
+        let tableHtml = `<table><thead><tr><th>Nome</th><th>Cargo</th><th title="Máquinas cadastradas">MQ</th><th>Turma</th><th>DRT</th><th>Férias Prog.</th><th>Ação</th></tr></thead><tbody>`;
         funcionarios.sort((a, b) => a.turma.localeCompare(b.turma) || a.nome.localeCompare(b.nome));
         funcionarios.forEach((func, index) => {
             tableHtml += `<tr>
                 <td>${func.nome}</td>
-                <td>${func.drt || '-'}</td>
-                <td>${func.cargo}</td>
+                <td>${seloCargo(func.cargo)}</td>
+                <td class="col-mq">${mqTabela(func)}</td>
                 <td>${seloTurma(func.turma)}</td>
+                <td>${func.drt || '-'}</td>
                 <td>${func.mesFerias || '-'}</td>
                 <td>
-                    <button class="btn-edit" data-func-id="${func.id}" aria-label="Editar funcionário ${func.nome}">Editar</button>
-                    <button class="btn-delete" data-index="${index}" data-tipo="funcionario" aria-label="Excluir funcionário ${func.nome}">X</button>
+                    <button class="btn-edit" data-func-id="${func.id}" aria-label="Editar profissional ${func.nome}">Editar</button>
+                    <button class="btn-delete" data-index="${index}" data-tipo="funcionario" aria-label="Excluir profissional ${func.nome}">X</button>
                 </td>
             </tr>`;
         });
@@ -966,7 +1081,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('calendar-month-year').textContent = `${dataNavegacao.toLocaleString('pt-BR', { month: 'long' })} de ${ano}`;
         
         document.getElementById('nota').textContent=ano<2027
-            ? 'Até dezembro de 2026, os operadores transferidos seguem a turma anterior. Você já pode escolher a nova turma em Funcionários → Editar.'
+            ? 'Até dezembro de 2026, os operadores transferidos seguem a turma anterior. Você já pode escolher a nova turma em Profissionais → Editar.'
             : (ano>2027?'Projeção do rodízio de 2027. ':'')+'Os números indicam as turmas de folga. Os nomes seguem a escala de cada pessoa e suas exceções.';
                 const primeiroDiaDoMes = new Date(ano, mes, 1);
         const dataInicioGrid = new Date(primeiroDiaDoMes);
@@ -1094,7 +1209,7 @@ document.addEventListener('DOMContentLoaded', function() {
         dayDetailsContainer.innerHTML = `<h3 class="dia-selecionado-titulo">Dia selecionado · ${data.toLocaleDateString('pt-BR',{dateStyle:'full'})}</h3>`;
         
         if (funcionarios.length === 0) {
-            dayDetailsContainer.innerHTML += '<p>Nenhum funcionário cadastrado.</p>';
+            dayDetailsContainer.innerHTML += '<p>Nenhum profissional cadastrado.</p>';
             resumoNaSemana(data,'Nenhum operador cadastrado.');
             return;
         }
@@ -1131,6 +1246,7 @@ document.addEventListener('DOMContentLoaded', function() {
             detalhes.push({
                 nome: func.nome,
                 cargo: func.cargo,
+                mq: mqTabela(func),
                 drt: func.drt || '-',
                 turma: turmaEm(func,data),
                 status: statusHoje,
@@ -1158,19 +1274,19 @@ document.addEventListener('DOMContentLoaded', function() {
             return a.nome.localeCompare(b.nome);
         });
 
-        let tableHtml = `<table><thead><tr><th>Nome</th><th>Cargo</th><th>Turma</th><th>DRT</th><th>Dias de Trabalho no Mês</th><th>Dias de Ausência no Mês</th></tr></thead><tbody>`;
+        let tableHtml = `<table><thead><tr><th>Nome</th><th>Cargo</th><th title="Máquinas cadastradas">MQ</th><th>Turma</th><th>DRT</th><th>Dias de Trabalho no Mês</th><th>Dias de Ausência no Mês</th></tr></thead><tbody>`;
         detalhes.forEach(item => {
             let rowClass = item.status; 
             if (item.cargo === 'Lider' && item.status !== 'A' && item.status !== 'FE') {
                 rowClass += ' Lider'; 
             }
             // Adiciona classe para destaque do OP2 e Líder
-            const cargoDisplay = item.cargo === 'OP2' ? `<span class="cargo-op2">${item.cargo}</span>` : 
-                                 (item.cargo === 'Lider' ? `<span class="cargo-lider">${item.cargo}</span>` : item.cargo);
+            const cargoDisplay = seloCargo(item.cargo);
 
             tableHtml += `<tr class="details-row ${rowClass.trim()}">
                 <td>${item.nome}</td>
                 <td>${cargoDisplay}</td>
+                <td class="col-mq">${item.mq}</td>
                 <td>${seloTurma(item.turma)}</td>
                 <td>${item.drt}</td>
                 <td>${item.diasTrabalhoMes}</td>
@@ -1184,7 +1300,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function preencherSelectFuncionariosModal() {
-        exceptionFuncSelect.innerHTML = '<option value="">Selecione um funcionário...</option>';
+        exceptionFuncSelect.innerHTML = '<option value="">Selecione um profissional...</option>';
         funcionarios.sort((a,b) => a.nome.localeCompare(b.nome)).forEach(func => {
             exceptionFuncSelect.innerHTML += `<option value="${func.id}">${func.nome} (${func.turma} - ${func.cargo})</option>`;
         });
@@ -1251,7 +1367,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function aplicarExcecao(funcId, dataInicioStr, tipo, dias, dataFimStr = null) {
         if (!funcId) {
-            alert('Selecione um funcionário.');
+            alert('Selecione um profissional.');
             return;
         }
         if (!['FE', 'A', 'P'].includes(tipo)) {
@@ -1291,11 +1407,11 @@ document.addEventListener('DOMContentLoaded', function() {
         renderizarTudo(); // Re-renderiza tudo, incluindo o calendário
     }
 
-    // --- FUNÇÕES DO NOVO MODAL DE EDIÇÃO DE FUNCIONÁRIO ---
+    // --- FUNÇÕES DO NOVO MODAL DE EDIÇÃO DE PROFISSIONAL ---
     function abrirEditEmployeeModal(funcId) {
         const func = funcionarios.find(f => String(f.id) === String(funcId));
         if (!func) {
-            alert('Funcionário não encontrado.');
+            alert('Profissional não encontrado.');
             return;
         }
 
@@ -1309,6 +1425,9 @@ document.addEventListener('DOMContentLoaded', function() {
         editFuncNome.value = func.nome;
         editFuncDrt.value = func.drt || '';
         editFuncCargo.value = func.cargo;
+        const cadastradas=maquinasDe(func);
+        atualizarFuncoes('edit-func',papelDe(func));
+        byId("edit-func-mq").value=cadastradas.includes('*')?'TODAS':cadastradas.join(' ');
         editFuncMesFerias.value = func.mesFerias || ''; 
 
         // Repopulate and select the current turma for edit
@@ -1454,14 +1573,17 @@ document.addEventListener('DOMContentLoaded', function() {
         const nomeTurma = document.getElementById('func-turma').value;
         const nome = document.getElementById('func-nome').value.trim();
         if (!nome || nome.length < 2) {
-            alert('O nome do funcionário deve ter pelo menos 2 caracteres.');
+            alert('O nome do profissional deve ter pelo menos 2 caracteres.');
             return;
         }
         if (!turmas.find(t => t.nome === nomeTurma)) {
             alert('Selecione uma turma válida.');
             return;
         }
+        const mq=lerMaquinas(byId('func-mq').value,byId('func-cargo').value,byId('func-papel').value);
+        if(!mq)return;
         const novoFunc = {
+            mq,funcaoSetor:byId('func-papel').value,
             id: Date.now(),
             nome,
             drt: document.getElementById('func-drt').value.trim(),
@@ -1473,6 +1595,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if(!salvarDadosLocais())return;
         renderizarTudo();
         document.getElementById('form-funcionario').reset();
+        atualizarFuncoes('func','regular');
     });
 
     document.addEventListener('click', (e) => {
@@ -1482,7 +1605,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (tipo === 'turma') {
                 const nomeTurma = turmas[index].nome;
                 if (funcionarios.some(f => f.turma === nomeTurma || f.anterior521 === nomeTurma)) {
-                    alert(`Não é possível excluir a turma ${nomeTurma} pois existem funcionários associados a ela. Exclua os funcionários primeiro.`);
+                    alert(`Não é possível excluir a turma ${nomeTurma} pois existem profissionais associados a ela. Exclua os profissionais primeiro.`);
                     return;
                 }
                 if (confirm(`Tem certeza que deseja excluir a turma ${nomeTurma}? Isso também removerá todas as exceções de escala relacionadas.`)) {
@@ -1490,7 +1613,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             } else if (tipo === 'funcionario') {
                 const funcParaExcluir = funcionarios[index];
-                if (confirm(`Tem certeza que deseja excluir ${funcParaExcluir.nome}? Isso removerá todas as exceções de escala relacionadas a este funcionário.`)) {
+                if (confirm(`Tem certeza que deseja excluir ${funcParaExcluir.nome}? Isso removerá todas as exceções de escala relacionadas a este profissional.`)) {
                     Object.keys(escala).forEach(key => {
                         if (key.startsWith(`${funcParaExcluir.id}-`)) {
                             delete escala[key];
@@ -1518,12 +1641,16 @@ document.addEventListener('DOMContentLoaded', function() {
         const funcIndex = funcionarios.findIndex(f => String(f.id) === String(funcId));
 
         if (funcIndex === -1) {
-            alert('Erro: Funcionário não encontrado para edição.');
+            alert('Erro: Profissional não encontrado para edição.');
             editEmployeeModal.style.display = 'none';
             return;
         }
 
         if(!editFuncTurma.value || !editFuncNome.value.trim())return;
+        const mq=lerMaquinas(byId('edit-func-mq').value,editFuncCargo.value,byId('edit-func-papel').value);
+        if(!mq)return;
+        funcionarios[funcIndex].mq=mq;
+        funcionarios[funcIndex].funcaoSetor=byId('edit-func-papel').value;
         funcionarios[funcIndex].nome = editFuncNome.value.trim();
         funcionarios[funcIndex].drt = editFuncDrt.value.trim();
         funcionarios[funcIndex].cargo = editFuncCargo.value;
@@ -1629,6 +1756,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const data = new Date(dateString + 'T12:00:00');
 
         diaOperadorSelecionado=dateString;
+        dataSetor=dateString;
         for(const cell of calendarGrid.querySelectorAll('.calendar-day[aria-pressed]')){
             const ativa=cell===dayCell;
             cell.setAttribute('aria-pressed',String(ativa));
@@ -1686,7 +1814,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     saveBackupBtn.addEventListener('click', function() {
         const data = {
-            versao:524, turmas: turmas,
+            versao:531, turmas: turmas,
             funcionarios: funcionarios,
             escala: escala
         };
@@ -1694,7 +1822,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const now = new Date();
-        const filename = `escala_backup_524_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
+        const filename = `escala_backup_531_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
         a.download = filename;
         a.click();
         URL.revokeObjectURL(a.href);
@@ -1776,6 +1904,238 @@ document.addEventListener('DOMContentLoaded', function() {
     byId('folgas-anterior').onclick=()=>{if(indiceMes>0){indiceMes--;renderConsulta();}};
     byId('folgas-proximo').onclick=()=>{if(indiceMes<12){indiceMes++;renderConsulta();}};
     acoesConsulta.forEach(b=>b.onclick=()=>mudarConsulta(b.dataset.consulta));
+    const hojeSetor=()=>formatarDataParaInput(new Date());
+    let dataSetor=hojeSetor();
+    const funcoesSetor={regular:'Titular',operador:'Operador folguista',regulador:'Regulador folguista',lider:'Líder titular',encaixe:'Encaixe'};
+    function papelDe(f){
+        if(f.cargo==='Lider')return 'lider';
+        if(f.cargo==='OP3'&&f.funcaoSetor==='encaixe')return 'encaixe';
+        return ['regular','operador','regulador'].includes(f.funcaoSetor)?f.funcaoSetor:'regular';
+    }
+    function atualizarFuncoes(prefixo,preferida,preencher=false){
+        const cargo=byId(prefixo+'-cargo').value,el=byId(prefixo+'-papel'),mq=byId(prefixo+'-mq');
+        const opcoes=cargo==='Lider'?['lider']:cargo==='OP3'?['regular','operador','regulador','encaixe']:['regular','operador','regulador'];
+        const valor=opcoes.includes(preferida)?preferida:opcoes[0];
+        el.replaceChildren(...opcoes.map(v=>new Option(funcoesSetor[v],v)));
+        el.value=valor;
+        if(preencher&&(valor==='lider'||valor==='encaixe'))mq.value='TODAS';
+        else if(preencher&&valor==='regular'&&/^(TODAS|\*)$/i.test(mq.value.trim()))mq.value='';
+    }
+    function limiteMQ(cargo,papel){
+        return papel==='regular'&&cargo!=='Lider'?(cargo==='OP2'?2:1):100;
+    }
+    function lerMaquinas(texto,cargo,papel='regular'){
+        const geral=cargo==='Lider'||papel!=='regular';
+        const limpo=texto.trim().toUpperCase();
+        if(geral&&(/^(TODAS(?: AS MÁQUINAS| AS MAQUINAS)?|\*)$/.test(limpo)||!limpo&&(cargo==='Lider'||papel==='encaixe')))return ['*'];
+        const maquinas=[...new Set(limpo.split(/[\s,;\/]+/).filter(Boolean))];
+        const max=limiteMQ(cargo,papel);
+        if(maquinas.length>max||maquinas.some(m=>m==='TODAS'||!/^[A-Z0-9]{1,12}$/.test(m))){
+            alert('Use códigos de até 12 letras ou números (ex.: A1). '+(geral?'Use TODAS ou informe os códigos das máquinas.':max===2?'Separe até duas máquinas por espaço.':'Para este cargo, informe uma máquina.'));
+            return null;
+        }
+        return maquinas;
+    }
+    function maquinasDe(f){
+        const papel=papelDe(f);
+        const base=Array.isArray(f.mq)?f.mq:[];
+        if(papel!=='regular'&&(base.includes('*')||base.includes('TODAS')||(!base.length&&['lider','encaixe'].includes(papel))))return ['*'];
+        return [...new Set(base.filter(m=>typeof m==='string'&&m!=='TODAS'&&/^[A-Z0-9]{1,12}$/.test(m)))].slice(0,limiteMQ(f.cargo,papel));
+    }
+    function textoMQ(ms){return ms.includes('*')?'Todas as máquinas':ms.join(' / ')||'Nenhuma';}
+    for(const prefixo of ['func','edit-func']){
+        atualizarFuncoes(prefixo,'regular');
+        byId(prefixo+'-cargo').addEventListener('change',()=>atualizarFuncoes(prefixo,byId(prefixo+'-papel').value,true));
+        byId(prefixo+'-papel').addEventListener('change',()=>atualizarFuncoes(prefixo,byId(prefixo+'-papel').value,true));
+    }
+    function novoElemento(tag,classe,texto){
+        const el=document.createElement(tag);if(classe)el.className=classe;
+        if(texto!=null)el.textContent=texto;return el;
+    }
+    function ladoCargo(cargo){return cargo==='OP2'?'superior':['OP1','OP3'].includes(cargo)?'inferior':null;}
+    // Cobertura por posição e máquina autorizada. O emparelhamento evita que um
+    // folguista disponível para várias máquinas ocupe a única opção de outro.
+    function alocarSetor(pessoas,ids){
+        const slots=new Map(),alocacoes=new Map(),ladosAlocados=new Map(),faltas=[];
+        const presentes=pessoas.filter(p=>p.s==='T');
+        const adicionar=(p,m,lado=ladoCargo(p.f.cargo))=>{
+            ladosAlocados.set(p,lado);
+            if(!alocacoes.has(p))alocacoes.set(p,[]);
+            alocacoes.get(p).push(m);
+        };
+        for(const m of ids) for(const lado of ['superior','inferior']){
+            const regulares=pessoas.filter(p=>p.papel==='regular'&&p.m.includes(m)&&ladoCargo(p.f.cargo)===lado);
+            const ocupantes=regulares.filter(p=>p.s==='T');
+            ocupantes.forEach(p=>adicionar(p,m));
+            if(regulares.length&&!ocupantes.length){
+                const vaga={m,lado,ausentes:regulares};
+                faltas.push(vaga);
+            }
+        }
+        const reservas=presentes.filter(p=>['operador','regulador'].includes(p.papel)&&ladoCargo(p.f.cargo)&&p.m.length)
+            .sort((a,b)=>a.m.length-b.m.length||a.f.nome.localeCompare(b.f.nome,'pt-BR'));
+        const unidades=reservas.flatMap(p=>Array.from({length:p.f.cargo==='OP2'?2:1},()=>({p})));
+        const encaixar=(vaga,visitadas)=>{
+            for(const u of unidades){
+                if(visitadas.has(u)||ladoCargo(u.p.f.cargo)!==vaga.lado||!(u.p.m.includes(vaga.m)||u.p.m.includes('*')))continue;
+                visitadas.add(u);
+                const anterior=slots.get(u);
+                if(!anterior||encaixar(anterior,visitadas)){slots.set(u,vaga);return true;}
+            }
+            return false;
+        };
+        faltas.forEach(v=>encaixar(v,new Set()));
+        const cobertas=new Set(slots.values());
+        slots.forEach((v,u)=>adicionar(u.p,v.m,v.lado));
+        // Encaixes OP3 entram só depois das coberturas específicas e cobrem
+        // uma única posição, inclusive a de regulador se necessário.
+        const flex=presentes.filter(p=>p.papel==='encaixe'&&p.f.cargo==='OP3').map(p=>({p}));
+        const flexSlots=new Map();
+        function encaixarFlex(vaga,visitadas){
+            for(const u of flex){
+                if(visitadas.has(u)||!(u.p.m.includes('*')||u.p.m.includes(vaga.m)))continue;
+                visitadas.add(u);
+                const anterior=flexSlots.get(u);
+                if(!anterior||encaixarFlex(anterior,visitadas)){flexSlots.set(u,vaga);return true;}
+            }
+            return false;
+        }
+        faltas.filter(v=>!cobertas.has(v)).forEach(v=>encaixarFlex(v,new Set()));
+        flexSlots.forEach((v,u)=>{adicionar(u.p,v.m,v.lado);cobertas.add(v);});
+        return {alocacoes,ladosAlocados,vagas:faltas.filter(v=>!cobertas.has(v)),cobertas:cobertas.size};
+    }
+    function renderSetor(){
+        const picker=byId('setor-data'),root=byId('setor-quadro');
+        picker.value=dataSetor;
+        const d=new Date(dataSetor+'T12:00:00');
+        if(!Number.isFinite(d.getTime()))return;
+        const pessoas=funcionarios.map(f=>({f,m:maquinasDe(f),s:getStatus(f,d),papel:papelDe(f)}))
+            .sort((a,b)=>a.f.nome.localeCompare(b.f.nome,'pt-BR'));
+        const ids=[...new Set(pessoas.flatMap(p=>p.m).filter(m=>m!=='*'))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+        const legenda={F:'Folga',FE:'Férias',A:'Atestado'};
+        const presentes=pessoas.filter(p=>p.s==='T');
+        const {alocacoes,ladosAlocados,vagas,cobertas}=alocarSetor(pessoas,ids);
+        const lideres=presentes.filter(p=>p.papel==='lider');
+        root.replaceChildren();
+        byId('setor-resumo').textContent=d.toLocaleDateString('pt-BR',{dateStyle:'full'})+' · '+presentes.length+' trabalhando · '+(pessoas.length-presentes.length)+' ausentes';
+        const resumo=novoElemento('div','setor-cobertura');
+        resumo.append(novoElemento('span','setor-ok',cobertas+' posições cobertas'),novoElemento('span',vagas.length?'setor-alerta':'setor-ok',vagas.length+' sem cobertura'));
+        root.append(resumo);
+        // Cores são exatamente as do calendário, pela turma efetiva na data.
+        const detalhe=novoElemento('div','setor-detalhe');detalhe.hidden=true;detalhe.setAttribute('aria-live','polite');
+        function focarPeca(botao,titulo,linhas){
+            const jaAtivo=botao.getAttribute('aria-pressed')==='true';
+            root.querySelectorAll('button[aria-pressed="true"]').forEach(b=>b.setAttribute('aria-pressed','false'));
+            if(jaAtivo){detalhe.hidden=true;detalhe.replaceChildren();return;}
+            botao.setAttribute('aria-pressed','true');
+            detalhe.replaceChildren(novoElemento('strong','',titulo));
+            linhas.forEach(l=>detalhe.append(novoElemento('div','',l)));
+            detalhe.hidden=false;
+            detalhe.scrollIntoView({block:'nearest'});
+        }
+        const linhaPessoa=(p,extra='',noMapa=false)=>{
+            const chip=novoElemento('button','setor-pessoa');chip.type='button';
+            chip.setAttribute('aria-pressed','false');
+            if(p.s!=='T')chip.classList.add('setor-ausente');
+            const nomeTurma=turmaEm(p.f,d);
+            const turma=turmas.find(t=>t.nome===nomeTurma);
+            const n=turma?.rota2027;
+            if(Number.isInteger(n)&&n>=1&&n<=7){chip.style.setProperty('--peca-cor',cores[n]);chip.dataset.turma=String(n);}
+            else {chip.style.setProperty('--peca-cor','#cbd5e1');chip.dataset.turma='antiga';}
+            chip.append(novoElemento('strong','',p.f.nome));
+            if(!noMapa||p.f.cargo==='OP3')chip.append(novoElemento('span',p.f.cargo==='OP3'?'cargo-op3':'setor-cargo',p.f.cargo==='Lider'?'Líder':p.f.cargo));
+            if(extra)chip.append(novoElemento('small','',extra));
+            if(noMapa&&['operador','regulador','encaixe'].includes(p.papel))chip.append(novoElemento('span','setor-selo-cobertura',p.papel==='encaixe'?'Encaixe':'Cobre'));
+            const linhas=[p.f.cargo+' · '+nomeTurma, 'Status: '+(p.s==='T'?'Trabalhando':legenda[p.s]||'Ausente')+' · '+funcoesSetor[p.papel],'Máquinas cadastradas: '+textoMQ(p.m)];
+            if(alocacoes.has(p))linhas.push('Alocação do dia: '+alocacoes.get(p).slice().sort((a,b)=>ids.indexOf(a)-ids.indexOf(b)).join(' / '));
+            if(p.papel==='lider')linhas.push('Responsável por todo o setor: '+(ids.join(' / ')||'Todas as máquinas'));
+            if(p.papel==='encaixe'&&alocacoes.has(p))linhas.push('Cobre: '+(ladosAlocados.get(p)==='superior'?'Regulador':'Operador'));
+            chip.title=p.f.nome+' · '+linhas.join(' · ');
+            chip.setAttribute('aria-label',chip.title);
+            chip.onclick=()=>focarPeca(chip,p.f.nome,linhas);
+            return chip;
+        };
+        const secao=(titulo,items,detalhe)=>{
+            root.append(novoElemento('h4','setor-faixa',titulo+' · '+items.length));
+            const bloco=novoElemento('div','setor-lista');root.append(bloco);
+            if(!items.length)bloco.append(novoElemento('p','setor-vazio','Nenhum neste dia.'));
+            items.forEach(p=>bloco.append(linhaPessoa(p,detalhe(p))));
+        };
+        function faixaLider(quadro){
+            quadro.append(novoElemento('div','setor-rotulo','Liderança · todo o setor'));
+            const faixa=novoElemento('div','setor-lideranca');
+            if(lideres.length)lideres.forEach(p=>faixa.append(linhaPessoa(p,'Todas as máquinas',true)));
+            else faixa.append(novoElemento('div','setor-sem-cobertura','Sem líder presente'));
+            quadro.append(faixa);
+        }
+        if(ids.length){
+            const scroll=novoElemento('div','setor-scroll');
+            scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Mapa das máquinas. Deslize se necessário.');
+            const quadro=novoElemento('div','setor-mapa');
+            quadro.style.setProperty('--mq-cols',ids.length);
+            scroll.append(quadro);root.append(scroll);
+            function faixa(lado,titulo){
+                quadro.append(novoElemento('div','setor-rotulo',titulo));
+                const grade=novoElemento('div','setor-mq-grid');
+                // Cada pessoa ocupa um único retângulo: OP2 centralizado sobre a(s) máquina(s).
+                const elementos=[];
+                for(const [p,ms] of alocacoes){
+                    if(ladosAlocados.get(p)!==lado)continue;
+                    const ix=ms.map(m=>ids.indexOf(m)+1).sort((a,b)=>a-b);
+                    elementos.push({ini:ix[0],fim:ix.at(-1),el:linhaPessoa(p,ms.length>1?ms.slice().sort((a,b)=>ids.indexOf(a)-ids.indexOf(b)).join(' · '):'',true)});
+                }
+                vagas.filter(v=>v.lado===lado).forEach(v=>{
+                    const col=ids.indexOf(v.m)+1;
+                    const el=novoElemento('div','setor-sem-cobertura','Sem cobertura');el.title=v.ausentes.map(p=>p.f.nome).join(', ');
+                    elementos.push({ini:col,fim:col,el});
+                });
+                // Empilhar apenas elementos que se sobrepõem na mesma faixa.
+                const filas=[];
+                elementos.sort((a,b)=>a.ini-b.ini||b.fim-a.fim).forEach(({ini,fim,el})=>{
+                    let r=filas.findIndex(f=>f.every(v=>fim<v.ini||ini>v.fim));
+                    if(r<0){r=filas.length;filas.push([]);}
+                    filas[r].push({ini,fim});
+                    el.style.gridColumn=ini+' / '+(fim+1);el.style.gridRow=r+1;grade.append(el);
+                });
+                quadro.append(grade);
+            }
+            faixaLider(quadro);
+            faixa('superior','Reguladores · OP2');
+            const maquinas=novoElemento('div','setor-mq-grid setor-mq-linha');
+            ids.forEach(m=>{
+                const b=novoElemento('button','setor-maquina',m);b.type='button';
+                b.setAttribute('aria-label','Máquina '+m);b.setAttribute('aria-pressed','false');
+                b.onclick=()=>{
+                    const linhas=['OP2: ','OP1/OP3: '].map((rotulo,i)=>{
+                        const lado=i===0?'superior':'inferior';
+                        const efetivos=[...alocacoes].filter(([p,ms])=>ladosAlocados.get(p)===lado&&ms.includes(m)).map(([p])=>p.f.nome+(p.papel==='regular'?'':' (cobertura)'));
+                        return rotulo+(efetivos.join(', ')||(vagas.some(v=>v.m===m&&v.lado===lado)?'Sem cobertura':'Sem titular cadastrado'));
+                    });
+                    const ausentes=pessoas.filter(p=>p.s!=='T'&&p.papel==='regular'&&p.m.includes(m));
+                    if(ausentes.length)linhas.push('Ausentes: '+ausentes.map(p=>p.f.nome).join(', '));
+                    if(lideres.length)linhas.push('Liderança: '+lideres.map(p=>p.f.nome).join(', '));
+                    focarPeca(b,'Máquina '+m,linhas);
+                };
+                maquinas.append(b);
+            });
+            quadro.append(maquinas);
+            faixa('inferior','Operadores · OP1 / OP3');
+        }else{
+            if(lideres.length){const quadro=novoElemento('div','setor-mapa');quadro.style.setProperty('--mq-cols',1);faixaLider(quadro);root.append(quadro);}
+            root.append(novoElemento('p','setor-vazio','Nenhuma máquina cadastrada. Vá a Profissionais → Editar e preencha MQ.'));
+        }
+        root.append(detalhe);
+        const mq=p=>p.m.length?(p.m.includes('*')?'Todas as máquinas':'MQ '+p.m.join(' / ')):'Sem MQ';
+        secao('Folguistas e encaixes disponíveis',presentes.filter(p=>['operador','regulador','encaixe'].includes(p.papel)&&!alocacoes.has(p)),p=>mq(p)+(p.papel==='encaixe'?' · Encaixe':''));
+        secao('Folgando',pessoas.filter(p=>p.s==='F'),p=>mq(p)+(p.papel==='regular'?'':' · '+funcoesSetor[p.papel]));
+        const outros=pessoas.filter(p=>p.s!=='T'&&p.s!=='F');
+        if(outros.length)secao('Outras ausências',outros,p=>[legenda[p.s]||'Ausente',mq(p)].join(' · '));
+        const sem=presentes.filter(p=>p.papel==='regular'&&!alocacoes.has(p));
+        if(sem.length)secao('Trabalhando sem posição de máquina',sem,mq);
+    }
+    byId('setor-data').onchange=e=>{if(e.target.value){dataSetor=e.target.value;renderSetor();}};
+    byId('setor-hoje').onclick=()=>{dataSetor=hojeSetor();renderSetor();};
+
     function mudarConsulta(modo){
         modoConsulta=modo;
         renderConsulta();
@@ -1785,7 +2145,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const anual=modoConsulta==='ano';
         acoesConsulta.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.consulta===modoConsulta)));
         byId('calendario-operadores').hidden=!operadores;
-        byId('consulta-folgas').hidden=operadores;
+        const setor=modoConsulta==='setor';
+        byId('consulta-folgas').hidden=operadores||setor;
+        byId('consulta-setor').hidden=!setor;
+        if(setor){renderSetor();return;}
         if(operadores)return;
         byId('folgas-todas').setAttribute('aria-pressed',String(turmasVisiveis.size===7));
         botoesTurmas.forEach((b,i)=>b.setAttribute('aria-pressed',String(turmasVisiveis.has(i+1))));
@@ -1855,6 +2218,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 marcarData(b);
                 b.onclick=()=>{
                     diaConsultaSelecionado=b.dataset.dia;
+                    dataSetor=b.dataset.dia;
                     const anterior=area.querySelector('.consulta-dia[aria-pressed="true"]');
                     if(anterior){anterior.setAttribute('aria-pressed','false');marcarData(anterior);}
                     b.setAttribute('aria-pressed','true');
