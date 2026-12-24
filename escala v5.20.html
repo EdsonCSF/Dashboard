@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Escala de Folgas v5.36</title>
+    <title>Escala de Folgas v5.37</title>
     
     <style>
         :root {
@@ -341,7 +341,7 @@
             text-decoration: underline;
         }
 
-    .modal-content{max-height:88dvh;overflow-y:auto}.ferias-config{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#eef6ff;border:1px solid #b5d2ee;padding:10px;border-radius:8px;margin:6px 0}.ferias-config[hidden]{display:none!important}.ferias-config label{min-width:0;font-size:.8rem}.ferias-config input{width:100%;min-width:0;box-sizing:border-box}.ferias-config small,.ferias-previa,.ferias-config button{grid-column:1/-1}.ferias-previa{margin:0;font-size:.85rem;font-weight:700;color:#124b83}.ferias-config button{padding:6px;border:1px solid #739ec5;background:white;border-radius:5px;color:#124b83;cursor:pointer}.ferias-badge{display:block;justify-self:center;color:#004085;background:#cce5ff;border-radius:4px;font-size:.68rem;padding:2px 4px;font-weight:800}.anual .ferias-badge{font-size:.6rem;padding:1px 2px}.ferias-lista,.ferias-periodo{display:block;color:#004085;font-weight:700;margin-top:3px}.ferias-periodo{font-size:.75rem}
+    .modal-content{max-height:88dvh;overflow-y:auto}.ferias-config{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#eef6ff;border:1px solid #b5d2ee;padding:10px;border-radius:8px;margin:6px 0}.ferias-config[hidden]{display:none!important}.ferias-config label{min-width:0;font-size:.8rem}.ferias-config input{width:100%;min-width:0;box-sizing:border-box}.ferias-config small,.ferias-previa,.ferias-config button{grid-column:1/-1}.ferias-previa{margin:0;font-size:.85rem;font-weight:700;color:#124b83}.ferias-config button{padding:6px;border:1px solid #739ec5;background:white;border-radius:5px;color:#124b83;cursor:pointer}.ferias-badge{display:block;justify-self:center;color:#004085;background:#cce5ff;border-radius:4px;font-size:.68rem;padding:2px 4px;font-weight:800}.anual .ferias-badge{font-size:.6rem;padding:1px 2px}.ferias-lista,.ferias-periodo{display:block;color:#004085;font-weight:700;margin-top:3px}.ferias-periodo{font-size:.75rem}.ferias-total{display:block;margin-top:5px;padding:4px 6px;border-radius:6px;background:#dcfce7;color:#14532d;font-weight:800;font-size:.75rem;line-height:1.35}
 </style>
     <link rel="stylesheet" href="escala-visual.css">
     <style>.consulta-menu,.consulta-turmas{display:flex;flex-wrap:wrap;gap:7px}
@@ -712,7 +712,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.36 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.37 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -1048,7 +1048,14 @@ document.addEventListener('DOMContentLoaded', function() {
         let primeiroTrabalho=retorno;
         for(let i=0;i<15&&!trabalha(primeiroTrabalho);i++)primeiroTrabalho=proxFerias(primeiroTrabalho);
         if(!trabalha(primeiroTrabalho))return null;
-        return {inicio,ultimo,retorno,primeiroTrabalho,dias:contagem};
+        // Somente folgas contínuas IMEDIATAMENTE antes/depois do período.
+        // As folgas dentro das férias já estão nos dias corridos e não entram novamente.
+        let folgasAntes=0;
+        for(let d=diaFerias(inicio.getFullYear(),inicio.getMonth(),inicio.getDate()-1);getStatusNaEscala(f,d)==='F';d=diaFerias(d.getFullYear(),d.getMonth(),d.getDate()-1))folgasAntes++;
+        let folgasDepois=0;
+        for(let d=retorno;d<primeiroTrabalho;d=proxFerias(d))folgasDepois++;
+        const folgasExtras=folgasAntes+folgasDepois;
+        return {inicio,ultimo,retorno,primeiroTrabalho,dias:contagem,folgasAntes,folgasDepois,folgasExtras,totalFora:contagem+folgasExtras};
     }
     function periodoFerias(f,ano){
         let anos=cacheFerias.get(f);if(!anos){anos=new Map();cacheFerias.set(f,anos);}
@@ -1067,6 +1074,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function descricaoFerias(p){
         const fmt=d=>d.toLocaleDateString('pt-BR');
         return p?'Saída '+fmt(p.inicio)+' · '+p.dias+' dias corridos · Último dia '+fmt(p.ultimo)+' · Retorno à escala '+fmt(p.retorno)+(p.primeiroTrabalho>p.retorno?' (folga; volta ao trabalho '+fmt(p.primeiroTrabalho)+')':' (trabalho)'):'Revise o período de férias.';
+    }
+    function resumoAusenciaFerias(p){
+        if(!p)return '';
+        return p.dias+' dias de férias + '+p.folgasExtras+' de folga = '+p.totalFora+' dias fora ('+p.folgasAntes+' antes · '+p.folgasDepois+' depois)';
     }
     const rascunhosFerias={};
     const anoFeriasAtual=()=>Math.max(2027,Math.min(2100,new Date().getFullYear()));
@@ -1091,7 +1102,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const cfg=lerConfigFerias(p),ano=anoDoFormulario(p),t=byId(p+'-turma').value;
         byId(p+'-ferias-config').hidden=!cfg.mesFerias;
         const periodo=t&&Number.isInteger(ano)&&ano>=2027&&ano<=2100&&Number.isInteger(cfg.feriasDias)&&cfg.feriasDias>=1&&cfg.feriasDias<=90?calcularFerias({...cfg,turma:t},ano):null;
-        byId(p+'-ferias-previa').textContent=cfg.mesFerias?(t?descricaoFerias(periodo):'Selecione a turma para calcular.'):'';
+        byId(p+'-ferias-previa').textContent=cfg.mesFerias?(t?descricaoFerias(periodo)+(periodo?' · '+resumoAusenciaFerias(periodo):''):'Selecione a turma para calcular.'):'';
     }
     function validarFerias(p,turma){
         const cfg=lerConfigFerias(p);if(!cfg.mesFerias)return cfg;
@@ -1209,13 +1220,14 @@ document.addEventListener('DOMContentLoaded', function() {
         let tableHtml = `<table><thead><tr><th>Nome</th><th>Cargo</th><th title="Máquinas cadastradas">MQ</th><th>Turma</th><th>DRT</th><th>Férias Prog.</th><th>Ação</th></tr></thead><tbody>`;
         funcionarios.sort((a, b) => a.turma.localeCompare(b.turma) || a.nome.localeCompare(b.nome));
         funcionarios.forEach((func, index) => {
+            const periodo=periodoFerias(func,anoFeriasAtual());
             tableHtml += `<tr>
                 <td>${func.nome}</td>
                 <td>${seloCargo(func.cargo)}</td>
                 <td class="col-mq">${mqTabela(func)}</td>
                 <td>${seloTurma(func.turma)}</td>
                 <td>${func.drt || '-'}</td>
-                <td>${mesesFerias.includes(func.mesFerias)?func.mesFerias:'-'}${func.mesFerias?'<small class="ferias-periodo">'+descricaoFerias(periodoFerias(func,anoFeriasAtual()))+'</small>':''}</td>
+                <td>${mesesFerias.includes(func.mesFerias)?func.mesFerias:'-'}${func.mesFerias?'<small class="ferias-periodo">'+descricaoFerias(periodo)+'</small>':''}${periodo?'<span class="ferias-total">'+resumoAusenciaFerias(periodo)+'</span>':''}</td>
                 <td>
                     <button class="btn-edit" data-func-id="${func.id}" aria-label="Editar profissional ${func.nome}">Editar</button>
                     <button class="btn-delete" data-index="${index}" data-tipo="funcionario" aria-label="Excluir profissional ${func.nome}">X</button>
@@ -1970,7 +1982,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     saveBackupBtn.addEventListener('click', function() {
         const data = {
-            versao:536, turmas: turmas,
+            versao:537, turmas: turmas,
             funcionarios: funcionarios,
             escala: escala
         };
@@ -1978,7 +1990,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const now = new Date();
-        const filename = `escala_backup_536_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
+        const filename = `escala_backup_537_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
         a.download = filename;
         a.click();
         URL.revokeObjectURL(a.href);
