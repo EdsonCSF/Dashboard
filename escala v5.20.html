@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Escala de Folgas v5.35</title>
+    <title>Escala de Folgas v5.36</title>
     
     <style>
         :root {
@@ -638,13 +638,13 @@
                     <option value="Novembro">Novembro</option><option value="Dezembro">Dezembro</option>
                 </select></label>
                 <div class="ferias-config" id="func-ferias-config" hidden>
-<label>Dias de trabalho<input type="number" min="1" max="90" value="30" id="func-ferias-dias"></label>
+<label>Dias corridos de férias<input type="number" min="1" max="90" value="30" id="func-ferias-dias"></label>
 <label>Ano do ajuste<input type="number" min="2027" max="2100" value="2027" id="func-ferias-ano"></label>
 <label>Saída (opcional)<input type="date" id="func-ferias-inicio"></label>
-<label>Retorno (opcional)<input type="date" id="func-ferias-retorno"></label>
+<label>Retorno à escala (opcional)<input type="date" id="func-ferias-retorno"></label>
 <button type="button" id="func-ferias-auto">Usar datas automáticas</button>
 <p class="ferias-previa" id="func-ferias-previa" aria-live="polite"></p>
-<small>Início no retorno da folga a partir do dia 5. Folgas não contam. Datas manuais valem no ano escolhido; retorno informado prevalece sobre a quantidade. Planejamento interno, não cálculo de férias legais.</small></div>
+<small>Início no retorno da folga a partir do dia 5. Contagem em dias corridos, inclusive folgas. Após o último dia de férias, a escala normal volta. Datas manuais valem no ano escolhido; retorno informado prevalece sobre a quantidade.</small></div>
             </form>
             <button id="btn-add-func" class="btn-add" style="margin-top: 10px;" aria-label="Adicionar novo profissional">Adicionar Profissional</button>
         </div>
@@ -712,7 +712,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.35 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.36 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -794,13 +794,13 @@
                     <option value="Novembro">Novembro</option><option value="Dezembro">Dezembro</option>
                 </select>
                 <div class="ferias-config" id="edit-func-ferias-config" hidden>
-<label>Dias de trabalho<input type="number" min="1" max="90" value="30" id="edit-func-ferias-dias"></label>
+<label>Dias corridos de férias<input type="number" min="1" max="90" value="30" id="edit-func-ferias-dias"></label>
 <label>Ano do ajuste<input type="number" min="2027" max="2100" value="2027" id="edit-func-ferias-ano"></label>
 <label>Saída (opcional)<input type="date" id="edit-func-ferias-inicio"></label>
-<label>Retorno (opcional)<input type="date" id="edit-func-ferias-retorno"></label>
+<label>Retorno à escala (opcional)<input type="date" id="edit-func-ferias-retorno"></label>
 <button type="button" id="edit-func-ferias-auto">Usar datas automáticas</button>
 <p class="ferias-previa" id="edit-func-ferias-previa" aria-live="polite"></p>
-<small>Início no retorno da folga a partir do dia 5. Folgas não contam. Datas manuais valem no ano escolhido; retorno informado prevalece sobre a quantidade. Planejamento interno, não cálculo de férias legais.</small></div>
+<small>Início no retorno da folga a partir do dia 5. Contagem em dias corridos, inclusive folgas. Após o último dia de férias, a escala normal volta. Datas manuais valem no ano escolhido; retorno informado prevalece sobre a quantidade.</small></div>
                 <div style="text-align: right; margin-top: 10px;">
                     <button type="button" class="btn-cancel" aria-label="Cancelar">Cancelar</button>
                     <button type="submit" class="btn-confirm" aria-label="Salvar alterações">Salvar</button>
@@ -966,7 +966,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
 
         const base=getStatusNaEscala(func,data);
-        return base==='T'&&emFeriasProgramadas(func,data)?'FE':base;
+        return emFeriasProgramadas(func,data)?'FE':base;
     }
     const cores=['','#67bf76','#ef88ac','#65c4e1','#ffdf43','#ffac52','#b69bd7','#fb8073'];
     function seloTurma(nome,turma=turmas.find(t=>t.nome===nome)){
@@ -1038,18 +1038,17 @@ document.addEventListener('DOMContentLoaded', function() {
             if(!achou)return null;
         }
         if(!trabalha(inicio))return null;
-        let retorno=lerDataFerias(ajuste.retorno),contagem=0,ultimo=null;
+        // A saída é dia 1. A folga que acontece dentro do período também é férias.
+        // Retorno é a primeira data FORA das férias, seja ela trabalho ou folga.
+        let retorno=lerDataFerias(ajuste.retorno);
         if(ajuste.retorno&&(!retorno||retorno<=inicio||retorno>diaFerias(ano+1,11,31)))return null;
-        if(retorno){
-            for(let i=0;i<15&&!trabalha(retorno);i++)retorno=proxFerias(retorno);
-            for(let d=inicio;d<retorno;d=proxFerias(d))if(trabalha(d)){contagem++;ultimo=d;}
-        }else{
-            for(let d=inicio,i=0;i<200&&contagem<dias;i++,d=proxFerias(d))if(trabalha(d)){contagem++;ultimo=d;}
-            if(contagem!==dias)return null;
-            retorno=proxFerias(ultimo);
-            for(let i=0;i<15&&!trabalha(retorno);i++)retorno=proxFerias(retorno);
-        }
-        return ultimo&&trabalha(retorno)?{inicio,ultimo,retorno,dias:contagem}:null;
+        if(!retorno)retorno=diaFerias(inicio.getFullYear(),inicio.getMonth(),inicio.getDate()+dias);
+        const ultimo=diaFerias(retorno.getFullYear(),retorno.getMonth(),retorno.getDate()-1);
+        const contagem=(Date.UTC(retorno.getFullYear(),retorno.getMonth(),retorno.getDate())-Date.UTC(inicio.getFullYear(),inicio.getMonth(),inicio.getDate()))/86400000;
+        let primeiroTrabalho=retorno;
+        for(let i=0;i<15&&!trabalha(primeiroTrabalho);i++)primeiroTrabalho=proxFerias(primeiroTrabalho);
+        if(!trabalha(primeiroTrabalho))return null;
+        return {inicio,ultimo,retorno,primeiroTrabalho,dias:contagem};
     }
     function periodoFerias(f,ano){
         let anos=cacheFerias.get(f);if(!anos){anos=new Map();cacheFerias.set(f,anos);}
@@ -1067,7 +1066,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     function descricaoFerias(p){
         const fmt=d=>d.toLocaleDateString('pt-BR');
-        return p?'Saída '+fmt(p.inicio)+' · '+p.dias+' dias de trabalho · Retorno '+fmt(p.retorno):'Revise o período de férias.';
+        return p?'Saída '+fmt(p.inicio)+' · '+p.dias+' dias corridos · Último dia '+fmt(p.ultimo)+' · Retorno à escala '+fmt(p.retorno)+(p.primeiroTrabalho>p.retorno?' (folga; volta ao trabalho '+fmt(p.primeiroTrabalho)+')':' (trabalho)'):'Revise o período de férias.';
     }
     const rascunhosFerias={};
     const anoFeriasAtual=()=>Math.max(2027,Math.min(2100,new Date().getFullYear()));
@@ -1097,7 +1096,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function validarFerias(p,turma){
         const cfg=lerConfigFerias(p);if(!cfg.mesFerias)return cfg;
         const a=anoDoFormulario(p);
-        if(!Number.isInteger(a)||a<2027||a>2100||!Number.isInteger(cfg.feriasDias)||cfg.feriasDias<1||cfg.feriasDias>90){alert('Informe um ano válido e entre 1 e 90 dias de trabalho.');return null;}
+        if(!Number.isInteger(a)||a<2027||a>2100||!Number.isInteger(cfg.feriasDias)||cfg.feriasDias<1||cfg.feriasDias>90){alert('Informe um ano válido e entre 1 e 90 dias corridos.');return null;}
         if([...new Set([a,...Object.keys(cfg.feriasAjustes).map(Number)])].some(ano=>!calcularFerias({...cfg,turma},ano))){alert('Revise as datas: saída no ano escolhido e retorno depois da saída.');return null;}
         return cfg;
     }
@@ -1971,7 +1970,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     saveBackupBtn.addEventListener('click', function() {
         const data = {
-            versao:535, turmas: turmas,
+            versao:536, turmas: turmas,
             funcionarios: funcionarios,
             escala: escala
         };
@@ -1979,7 +1978,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const now = new Date();
-        const filename = `escala_backup_535_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
+        const filename = `escala_backup_536_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
         a.download = filename;
         a.click();
         URL.revokeObjectURL(a.href);
