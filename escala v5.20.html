@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Escala de Folgas v5.34</title>
+    <title>Escala de Folgas v5.35</title>
     
     <style>
         :root {
@@ -341,7 +341,8 @@
             text-decoration: underline;
         }
 
-    </style>
+    .modal-content{max-height:88dvh;overflow-y:auto}.ferias-config{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#eef6ff;border:1px solid #b5d2ee;padding:10px;border-radius:8px;margin:6px 0}.ferias-config[hidden]{display:none!important}.ferias-config label{min-width:0;font-size:.8rem}.ferias-config input{width:100%;min-width:0;box-sizing:border-box}.ferias-config small,.ferias-previa,.ferias-config button{grid-column:1/-1}.ferias-previa{margin:0;font-size:.85rem;font-weight:700;color:#124b83}.ferias-config button{padding:6px;border:1px solid #739ec5;background:white;border-radius:5px;color:#124b83;cursor:pointer}.ferias-badge{display:block;justify-self:center;color:#004085;background:#cce5ff;border-radius:4px;font-size:.68rem;padding:2px 4px;font-weight:800}.anual .ferias-badge{font-size:.6rem;padding:1px 2px}.ferias-lista,.ferias-periodo{display:block;color:#004085;font-weight:700;margin-top:3px}.ferias-periodo{font-size:.75rem}
+</style>
     <link rel="stylesheet" href="escala-visual.css">
     <style>.consulta-menu,.consulta-turmas{display:flex;flex-wrap:wrap;gap:7px}
 .consulta-menu{margin-bottom:13px}
@@ -382,8 +383,8 @@
 #folgas-nav{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:4px;margin-bottom:5px}
 #folgas-titulo{grid-column:2;text-transform:none;font-size:clamp(.96rem,4.3vw,1.25rem);color:#173858}
 #folgas-nav button{font-size:1.3rem;min-height:35px}
-#folgas-nav.anual{grid-template-columns:1fr}
-#folgas-nav.anual h2{grid-column:1;text-align:left}
+#folgas-nav.anual{grid-template-columns:36px minmax(0,1fr) 36px}
+#folgas-nav.anual h2{grid-column:2;text-align:center}
 #folgas-resumo{margin:3px 0 5px;font-size:.75rem}
 .consulta-dia{margin:0;min-height:43px;align-content:center}
 .consulta-dia .consulta-numero{display:grid;place-items:center;min-width:19px;min-height:19px}
@@ -636,6 +637,14 @@
                     <option value="Setembro">Setembro</option><option value="Outubro">Outubro</option>
                     <option value="Novembro">Novembro</option><option value="Dezembro">Dezembro</option>
                 </select></label>
+                <div class="ferias-config" id="func-ferias-config" hidden>
+<label>Dias de trabalho<input type="number" min="1" max="90" value="30" id="func-ferias-dias"></label>
+<label>Ano do ajuste<input type="number" min="2027" max="2100" value="2027" id="func-ferias-ano"></label>
+<label>Saída (opcional)<input type="date" id="func-ferias-inicio"></label>
+<label>Retorno (opcional)<input type="date" id="func-ferias-retorno"></label>
+<button type="button" id="func-ferias-auto">Usar datas automáticas</button>
+<p class="ferias-previa" id="func-ferias-previa" aria-live="polite"></p>
+<small>Início no retorno da folga a partir do dia 5. Folgas não contam. Datas manuais valem no ano escolhido; retorno informado prevalece sobre a quantidade. Planejamento interno, não cálculo de férias legais.</small></div>
             </form>
             <button id="btn-add-func" class="btn-add" style="margin-top: 10px;" aria-label="Adicionar novo profissional">Adicionar Profissional</button>
         </div>
@@ -671,7 +680,7 @@
   <div id="folgas-resumo" aria-live="polite"></div>
   <div class="consulta-marca" aria-label="Legenda de datas"><span class="marca-hoje"><i aria-hidden="true"></i>Hoje</span><span class="marca-selecao"><i aria-hidden="true"></i>Dia selecionado</span></div>
   <div id="folgas-calendarios" class="consulta-calendarios"></div>
-  <p class="consulta-nota">Em dezembro de 2026, o novo rodízio começa no dia 16. Folgas previstas por turma, sem exceções individuais. Consulte <b>Operadores</b> para ver os lançamentos do Dashboard.</p>
+  <p class="consulta-nota">Em dezembro de 2026, o novo rodízio começa no dia 16. Folgas previstas por turma. <b>FE</b> indica quantos profissionais estão de férias na data; toque no dia para ver os nomes. Em <b>Operadores</b>, veja os lançamentos individuais.</p>
 </section>
 <div id="calendario-operadores" hidden>
 
@@ -703,7 +712,7 @@
         <div id="capacity-chart-container"></div>
     </section>
 
-    <footer class="system-info">Escala de Folgas v5.34 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
+    <footer class="system-info">Escala de Folgas v5.35 · <a href="mailto:edsony1@gmail.com">Contato para suporte</a></footer>
 
     <div id="full-exception-modal" class="modal">
         <div class="modal-content">
@@ -719,7 +728,7 @@
                     <option value="P">Padrão da Turma (P)</option>
                 </select>
                 <p style="font-size: 0.8em; color: #666; margin-top: -5px; margin-bottom: 10px;">
-                    "Padrão da Turma" remove a exceção e retorna ao status normal da turma.
+                    "Padrão da Turma" remove a exceção manual e mantém as férias programadas. Altere o período em Profissionais → Editar.
                 </p>
                 
                 <div id="exception-date-fields">
@@ -784,7 +793,14 @@
                     <option value="Setembro">Setembro</option><option value="Outubro">Outubro</option>
                     <option value="Novembro">Novembro</option><option value="Dezembro">Dezembro</option>
                 </select>
-                
+                <div class="ferias-config" id="edit-func-ferias-config" hidden>
+<label>Dias de trabalho<input type="number" min="1" max="90" value="30" id="edit-func-ferias-dias"></label>
+<label>Ano do ajuste<input type="number" min="2027" max="2100" value="2027" id="edit-func-ferias-ano"></label>
+<label>Saída (opcional)<input type="date" id="edit-func-ferias-inicio"></label>
+<label>Retorno (opcional)<input type="date" id="edit-func-ferias-retorno"></label>
+<button type="button" id="edit-func-ferias-auto">Usar datas automáticas</button>
+<p class="ferias-previa" id="edit-func-ferias-previa" aria-live="polite"></p>
+<small>Início no retorno da folga a partir do dia 5. Folgas não contam. Datas manuais valem no ano escolhido; retorno informado prevalece sobre a quantidade. Planejamento interno, não cálculo de férias legais.</small></div>
                 <div style="text-align: right; margin-top: 10px;">
                     <button type="button" class="btn-cancel" aria-label="Cancelar">Cancelar</button>
                     <button type="submit" class="btn-confirm" aria-label="Salvar alterações">Salvar</button>
@@ -949,7 +965,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
 
-        return getStatusNaEscala(func,data);
+        const base=getStatusNaEscala(func,data);
+        return base==='T'&&emFeriasProgramadas(func,data)?'FE':base;
     }
     const cores=['','#67bf76','#ef88ac','#65c4e1','#ffdf43','#ffac52','#b69bd7','#fb8073'];
     function seloTurma(nome,turma=turmas.find(t=>t.nome===nome)){
@@ -993,6 +1010,112 @@ document.addEventListener('DOMContentLoaded', function() {
         const dias=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2024,0,t.inicioFolga))/86400000;
         return ((dias%8)+8)%8<2?'F':'T';
     }
+    const mesesFerias=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    let cacheFerias=new WeakMap();
+    function diaFerias(a,m,d){return new Date(a,m,d,12);}
+    function proxFerias(d){return diaFerias(d.getFullYear(),d.getMonth(),d.getDate()+1);}
+    function lerDataFerias(v){
+        if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
+        const d=new Date(v+'T12:00:00');
+        return Number.isFinite(+d)&&formatarDataParaInput(d)===v?d:null;
+    }
+    function calcularFerias(f,ano){
+        const mes=mesesFerias.indexOf(f.mesFerias);
+        if(mes<0||ano<2027||ano>2100)return null;
+        const ajuste=f.feriasAjustes?.[ano]||{};
+        const dias=Number.isInteger(+f.feriasDias)&&+f.feriasDias>=1&&+f.feriasDias<=90?+f.feriasDias:30;
+        const trabalha=d=>getStatusNaEscala(f,d)==='T';
+        let inicio=lerDataFerias(ajuste.inicio);
+        if(ajuste.inicio&&(!inicio||inicio.getFullYear()!==ano))return null;
+        if(inicio){for(let i=0;i<15&&!trabalha(inicio);i++)inicio=proxFerias(inicio);}
+        else{
+            inicio=diaFerias(ano,mes,5);
+            let achou=false;
+            for(let i=0;i<21;i++){
+                if(trabalha(inicio)&&!trabalha(diaFerias(inicio.getFullYear(),inicio.getMonth(),inicio.getDate()-1))){achou=true;break;}
+                inicio=proxFerias(inicio);
+            }
+            if(!achou)return null;
+        }
+        if(!trabalha(inicio))return null;
+        let retorno=lerDataFerias(ajuste.retorno),contagem=0,ultimo=null;
+        if(ajuste.retorno&&(!retorno||retorno<=inicio||retorno>diaFerias(ano+1,11,31)))return null;
+        if(retorno){
+            for(let i=0;i<15&&!trabalha(retorno);i++)retorno=proxFerias(retorno);
+            for(let d=inicio;d<retorno;d=proxFerias(d))if(trabalha(d)){contagem++;ultimo=d;}
+        }else{
+            for(let d=inicio,i=0;i<200&&contagem<dias;i++,d=proxFerias(d))if(trabalha(d)){contagem++;ultimo=d;}
+            if(contagem!==dias)return null;
+            retorno=proxFerias(ultimo);
+            for(let i=0;i<15&&!trabalha(retorno);i++)retorno=proxFerias(retorno);
+        }
+        return ultimo&&trabalha(retorno)?{inicio,ultimo,retorno,dias:contagem}:null;
+    }
+    function periodoFerias(f,ano){
+        let anos=cacheFerias.get(f);if(!anos){anos=new Map();cacheFerias.set(f,anos);}
+        if(!anos.has(ano))anos.set(ano,calcularFerias(f,ano));
+        return anos.get(ano);
+    }
+    function emFeriasProgramadas(f,d){
+        if(!f.mesFerias||d.getFullYear()<2027)return false;
+        const ano=d.getFullYear(),chave=formatarDataParaInput(d);
+        for(let a=ano-2;a<=ano;a++){
+            const p=periodoFerias(f,a);
+            if(p&&chave>=formatarDataParaInput(p.inicio)&&chave<formatarDataParaInput(p.retorno))return true;
+        }
+        return false;
+    }
+    function descricaoFerias(p){
+        const fmt=d=>d.toLocaleDateString('pt-BR');
+        return p?'Saída '+fmt(p.inicio)+' · '+p.dias+' dias de trabalho · Retorno '+fmt(p.retorno):'Revise o período de férias.';
+    }
+    const rascunhosFerias={};
+    const anoFeriasAtual=()=>Math.max(2027,Math.min(2100,new Date().getFullYear()));
+    const anoDoFormulario=p=>Number(byId(p+'-ferias-ano').value);
+    function preencherAnoFerias(p){
+        const a=anoDoFormulario(p),r=rascunhosFerias[p]?.[a]||{};
+        byId(p+'-ferias-inicio').value=r.inicio||'';
+        byId(p+'-ferias-retorno').value=r.retorno||'';
+        previaFerias(p);
+    }
+    function configurarFerias(p,f={}){
+        rascunhosFerias[p]=JSON.parse(JSON.stringify(f.feriasAjustes||{}));
+        byId(p+'-ferias-dias').value=f.feriasDias||30;
+        byId(p+'-ferias-ano').value=anoFeriasAtual();
+        preencherAnoFerias(p);
+    }
+    function lerConfigFerias(p){
+        const mes=byId(p+'-mes-ferias').value;
+        return {mesFerias:mes,feriasDias:mes?Number(byId(p+'-ferias-dias').value):30,feriasAjustes:mes?rascunhosFerias[p]||{}:{}};
+    }
+    function previaFerias(p){
+        const cfg=lerConfigFerias(p),ano=anoDoFormulario(p),t=byId(p+'-turma').value;
+        byId(p+'-ferias-config').hidden=!cfg.mesFerias;
+        const periodo=t&&Number.isInteger(ano)&&ano>=2027&&ano<=2100&&Number.isInteger(cfg.feriasDias)&&cfg.feriasDias>=1&&cfg.feriasDias<=90?calcularFerias({...cfg,turma:t},ano):null;
+        byId(p+'-ferias-previa').textContent=cfg.mesFerias?(t?descricaoFerias(periodo):'Selecione a turma para calcular.'):'';
+    }
+    function validarFerias(p,turma){
+        const cfg=lerConfigFerias(p);if(!cfg.mesFerias)return cfg;
+        const a=anoDoFormulario(p);
+        if(!Number.isInteger(a)||a<2027||a>2100||!Number.isInteger(cfg.feriasDias)||cfg.feriasDias<1||cfg.feriasDias>90){alert('Informe um ano válido e entre 1 e 90 dias de trabalho.');return null;}
+        if([...new Set([a,...Object.keys(cfg.feriasAjustes).map(Number)])].some(ano=>!calcularFerias({...cfg,turma},ano))){alert('Revise as datas: saída no ano escolhido e retorno depois da saída.');return null;}
+        return cfg;
+    }
+    function ligarFerias(p){
+        configurarFerias(p);
+        byId(p+'-mes-ferias').addEventListener('change',()=>{rascunhosFerias[p]={};preencherAnoFerias(p);});
+        byId(p+'-turma').addEventListener('change',()=>previaFerias(p));
+        byId(p+'-ferias-dias').addEventListener('input',()=>previaFerias(p));
+        byId(p+'-ferias-ano').addEventListener('change',()=>preencherAnoFerias(p));
+        for(const campo of ['inicio','retorno'])byId(p+'-ferias-'+campo).addEventListener('change',()=>{
+            const ano=anoDoFormulario(p);
+            if(!Number.isInteger(ano)||ano<2027||ano>2100)return;
+            const r={inicio:byId(p+'-ferias-inicio').value,retorno:byId(p+'-ferias-retorno').value};
+            if(r.inicio||r.retorno)rascunhosFerias[p][ano]=r;else delete rascunhosFerias[p][ano];
+            previaFerias(p);
+        });
+        byId(p+'-ferias-auto').onclick=()=>{delete rascunhosFerias[p][anoDoFormulario(p)];preencherAnoFerias(p);};
+    }
     function calcularCapacidadeTurmaParaMes(t,ano,mes){
         let folga=0;
         const total=diasNoMes(ano,mes);
@@ -1001,6 +1124,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     function renderizarTudo() {
         garantirTurmas();
+        cacheFerias=new WeakMap();
         const qtd=funcionarios.filter(f=>turmas.some(t=>t.rota2027&&t.nome===f.turma)).length;
         document.getElementById('progresso').textContent=qtd+' de '+funcionarios.length+' nas novas turmas. Para transferir, toque em Editar e selecione a turma de 2027. A mudança vale desde 16/12/2026 e mantém as exceções individuais.';
         renderizarTabelaTurmas();
@@ -1009,7 +1133,7 @@ document.addEventListener('DOMContentLoaded', function() {
         renderizarCalendario();
         dayDetailsContainer.innerHTML = ''; // Limpa detalhes do dia
         if (!capacityPanel.hidden) renderizarGraficoCapacidade();
-        if(modoConsulta==="setor")renderSetor();
+        renderConsulta();
         console.log('renderizarTudo executado');
     }
 
@@ -1092,7 +1216,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td class="col-mq">${mqTabela(func)}</td>
                 <td>${seloTurma(func.turma)}</td>
                 <td>${func.drt || '-'}</td>
-                <td>${func.mesFerias || '-'}</td>
+                <td>${mesesFerias.includes(func.mesFerias)?func.mesFerias:'-'}${func.mesFerias?'<small class="ferias-periodo">'+descricaoFerias(periodoFerias(func,anoFeriasAtual()))+'</small>':''}</td>
                 <td>
                     <button class="btn-edit" data-func-id="${func.id}" aria-label="Editar profissional ${func.nome}">Editar</button>
                     <button class="btn-delete" data-index="${index}" data-tipo="funcionario" aria-label="Excluir profissional ${func.nome}">X</button>
@@ -1471,6 +1595,7 @@ document.addEventListener('DOMContentLoaded', function() {
             editFuncTurma.appendChild(option);
         });
 
+        configurarFerias('edit-func',func);
         editFuncTurma.onchange(); editEmployeeModal.style.display = 'flex';
     }
 
@@ -1611,6 +1736,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         const mq=lerMaquinas(byId('func-mq').value,byId('func-cargo').value,byId('func-papel').value);
         if(!mq)return;
+        const cfgFerias=validarFerias('func',nomeTurma);if(!cfgFerias)return;
         const novoFunc = {
             mq,funcaoSetor:byId('func-papel').value,
             id: Date.now(),
@@ -1618,12 +1744,13 @@ document.addEventListener('DOMContentLoaded', function() {
             drt: document.getElementById('func-drt').value.trim(),
             cargo: document.getElementById('func-cargo').value,
             turma: nomeTurma,
-            mesFerias: selectFuncMesFerias.value || '' 
+            ...cfgFerias
         };
         funcionarios.push(novoFunc);
         if(!salvarDadosLocais())return;
         renderizarTudo();
         document.getElementById('form-funcionario').reset();
+        configurarFerias('func');
         atualizarFuncoes('func','regular');
     });
 
@@ -1678,6 +1805,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if(!editFuncTurma.value || !editFuncNome.value.trim())return;
         const mq=lerMaquinas(byId('edit-func-mq').value,editFuncCargo.value,byId('edit-func-papel').value);
         if(!mq)return;
+        const cfgFerias=validarFerias('edit-func',editFuncTurma.value);if(!cfgFerias)return;
         funcionarios[funcIndex].mq=mq;
         funcionarios[funcIndex].funcaoSetor=byId('edit-func-papel').value;
         funcionarios[funcIndex].nome = editFuncNome.value.trim();
@@ -1688,7 +1816,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if(!turmas.some(t=>t.nome===alvo.turma&&t.rota2027))alvo.anterior521=alvo.turma;
         }else delete alvo.anterior521;
         alvo.turma = editFuncTurma.value;
-        funcionarios[funcIndex].mesFerias = editFuncMesFerias.value || ''; 
+        Object.assign(alvo,cfgFerias);
 
         // Repopulate and select the current turma for edit
         editFuncTurma.innerHTML = '<option value="">Selecione uma turma...</option>';
@@ -1843,7 +1971,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     saveBackupBtn.addEventListener('click', function() {
         const data = {
-            versao:532, turmas: turmas,
+            versao:535, turmas: turmas,
             funcionarios: funcionarios,
             escala: escala
         };
@@ -1851,7 +1979,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const now = new Date();
-        const filename = `escala_backup_532_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
+        const filename = `escala_backup_535_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.json`;
         a.download = filename;
         a.click();
         URL.revokeObjectURL(a.href);
@@ -1904,13 +2032,13 @@ document.addEventListener('DOMContentLoaded', function() {
     ];
     function folgasDaConsulta(d){
         if(d.getFullYear()===2026 && d.getMonth()===11)return transicaoDezembro[d.getDate()-1] || [];
-        return d.getFullYear()===2027 ? dupla(d) : [];
+        return d.getFullYear()>=2027 ? dupla(d) : [];
     }
     const byId = id => document.getElementById(id);
     const tituloMes = d => d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-    const meses = [new Date(2026,11,1), ...Array.from({length:12},(_,m)=>new Date(2027,m,1))];
+    const meses = [new Date(2026,11,1), ...Array.from({length:74*12},(_,m)=>new Date(2027,m,1))];
     const agoraConsulta = new Date();
-    let indiceMes = agoraConsulta.getFullYear()===2027 ? agoraConsulta.getMonth()+1 : (agoraConsulta.getFullYear()>2027 ? 12 : 0);
+    let indiceMes = Math.max(0,Math.min(meses.length-1,(agoraConsulta.getFullYear()-2027)*12+agoraConsulta.getMonth()+1));
     let modoConsulta = 'mes';
     let diaConsultaSelecionado = null;
     let turmasVisiveis = new Set(equipes);
@@ -1930,8 +2058,8 @@ document.addEventListener('DOMContentLoaded', function() {
         return b;
     });
     byId('folgas-todas').onclick=()=>{turmasVisiveis=new Set(equipes);renderConsulta();};
-    byId('folgas-anterior').onclick=()=>{if(indiceMes>0){indiceMes--;renderConsulta();}};
-    byId('folgas-proximo').onclick=()=>{if(indiceMes<12){indiceMes++;renderConsulta();}};
+    byId('folgas-anterior').onclick=()=>{indiceMes=Math.max(modoConsulta==='ano'?1:0,indiceMes-(modoConsulta==='ano'?12:1));renderConsulta();};
+    byId('folgas-proximo').onclick=()=>{indiceMes=Math.min(meses.length-1,indiceMes+(modoConsulta==='ano'?12:1));renderConsulta();};
     acoesConsulta.forEach(b=>b.onclick=()=>mudarConsulta(b.dataset.consulta));
     const hojeSetor=()=>formatarDataParaInput(new Date());
     let dataSetor=hojeSetor();
@@ -2165,7 +2293,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const mq=p=>p.m.length?(p.m.includes('*')?'Todas as máquinas':'MQ '+p.m.join(' / ')):'Sem MQ';
         secao('Folguistas e encaixes disponíveis',presentes.filter(p=>['operador','regulador','encaixe'].includes(p.papel)&&!alocacoes.has(p)),p=>mq(p)+(p.papel==='encaixe'?' · Encaixe':''));
         secao('Folgando',pessoas.filter(p=>p.s==='F'),p=>mq(p)+(p.papel==='regular'?'':' · '+funcoesSetor[p.papel]));
-        const outros=pessoas.filter(p=>p.s!=='T'&&p.s!=='F');
+        const ferias=pessoas.filter(p=>p.s==='FE');if(ferias.length)secao('Em férias',ferias,mq);
+        const outros=pessoas.filter(p=>p.s!=='T'&&p.s!=='F'&&p.s!=='FE');
         if(outros.length)secao('Outras ausências',outros,p=>[legenda[p.s]||'Ausente',mq(p)].join(' · '));
         const sem=presentes.filter(p=>p.papel==='regular'&&!alocacoes.has(p));
         if(sem.length)secao('Trabalhando sem posição de máquina',sem,mq);
@@ -2189,16 +2318,20 @@ document.addEventListener('DOMContentLoaded', function() {
         if(operadores)return;
         byId('folgas-todas').setAttribute('aria-pressed',String(turmasVisiveis.size===7));
         botoesTurmas.forEach((b,i)=>b.setAttribute('aria-pressed',String(turmasVisiveis.has(i+1))));
-        byId('folgas-anterior').disabled=indiceMes===0;
-        byId('folgas-proximo').disabled=indiceMes===12;
-        byId('folgas-anterior').hidden=byId('folgas-proximo').hidden=anual;
-        byId('folgas-titulo').textContent=anual?'Tabela de 2027':tituloMes(meses[indiceMes]);
+        if(anual&&indiceMes===0)indiceMes=1;
+        const anoConsulta=meses[indiceMes].getFullYear();
+        byId('folgas-anterior').setAttribute('aria-label',anual?'Ano anterior':'Mês anterior');
+        byId('folgas-proximo').setAttribute('aria-label',anual?'Próximo ano':'Próximo mês');
+        byId('folgas-anterior').disabled=anual?anoConsulta===2027:indiceMes===0;
+        byId('folgas-proximo').disabled=anual?anoConsulta===2100:indiceMes===meses.length-1;
+        byId('folgas-anterior').hidden=byId('folgas-proximo').hidden=false;
+        byId('folgas-titulo').textContent=anual?'Tabela de '+anoConsulta:tituloMes(meses[indiceMes]);
         const area=byId('folgas-calendarios');
         byId('folgas-nav').classList.toggle('anual',anual);
         area.replaceChildren();
         area.classList.toggle('anual',anual);
         const counts=Array(8).fill(0);
-        const listaMeses=anual?meses.slice(1):[meses[indiceMes]];
+        const listaMeses=anual?meses.filter(d=>d.getFullYear()===anoConsulta):[meses[indiceMes]];
         for(const mes of listaMeses){
             const ano=mes.getFullYear(),m=mes.getMonth();
             const box=document.createElement('section');
@@ -2208,7 +2341,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const b=document.createElement('button');
                 b.type='button'; b.className='abrir-mes'; b.textContent=mes.toLocaleString('pt-BR',{month:'long'});
                 b.setAttribute('aria-label','Abrir '+tituloMes(mes));
-                b.onclick=()=>{indiceMes=m+1;mudarConsulta('mes');acoesConsulta[0].focus();};
+                b.onclick=()=>{indiceMes=(ano-2027)*12+m+1;mudarConsulta('mes');acoesConsulta[0].focus();};
                 box.append(b);
             }
             const grade=document.createElement('div');
@@ -2232,7 +2365,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 b.setAttribute('aria-pressed',String(diaConsultaSelecionado===formatarDataParaInput(d)));
                 b.dataset.dia=formatarDataParaInput(d);
                 const info=d.toLocaleDateString('pt-BR')+' · '+(folgas.length?'Folga: '+folgas.map(n=>'Turma '+n).join(' e '):'Nenhuma folga nas turmas selecionadas');
-                b.setAttribute('aria-label',info);b.title=info;
+                const deFerias=funcionarios.filter(f=>{
+                    const t=turmas.find(t=>t.nome===turmaEm(f,d));
+                    return (t?.rota2027?turmasVisiveis.has(t.rota2027):turmasVisiveis.size===7)&&getStatus(f,d)==='FE';
+                }).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+                if(deFerias.length){const badge=document.createElement('span');badge.className='ferias-badge';badge.textContent='FE '+deFerias.length;b.append(badge);}
+                b.setAttribute('aria-label',info+(deFerias.length?' · Férias: '+deFerias.map(f=>f.nome).join(', '):''));b.title=b.getAttribute('aria-label');
                 if(folgas.length){
                     b.classList.add('tem-folga');
                     const faixaConsulta=document.createElement('span');faixaConsulta.className='par';faixaConsulta.setAttribute('aria-hidden','true');
@@ -2249,6 +2387,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const rotulo=document.createElement('strong');
                     rotulo.textContent='Dia selecionado · '+d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
                     detalhe.append(rotulo,document.createTextNode(info.split(' · ')[1]));
+                    if(deFerias.length){const nomes=document.createElement('span');nomes.className='ferias-lista';nomes.textContent='Férias: '+deFerias.map(f=>f.nome).join(', ');detalhe.append(nomes);}
                     const fimDaSemana=Math.min(diasNoMes(ano,m),i+(6-d.getDay()));
                     grade.querySelectorAll('.consulta-dia')[fimDaSemana-1]?.after(detalhe);
                 };
@@ -2272,8 +2411,7 @@ document.addEventListener('DOMContentLoaded', function() {
         byId('folgas-resumo').textContent=linhas.length?'Dias de folga · '+linhas.join('  |  '):'Nenhuma turma selecionada.';
         byId('folgas-resumo').hidden=!anual&&linhas.length===7;
     }
-    renderConsulta();
-
+    ligarFerias('func');ligarFerias('edit-func');
     if(!carregarDadosLocais())return;
     renderizarTudo();
 });
